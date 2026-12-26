@@ -39,8 +39,10 @@ export class Line extends DurableObject {
     if (u.pathname === '/api/ws') {
       if (req.headers.get('upgrade') !== 'websocket') return json({ error: 'websocket only' }, 426);
       const [client, ws] = Object.values(new WebSocketPair());
-      ws.accept(); this.socks.set(ws, r);
-      ws.addEventListener('message', e => { let m; try { m = JSON.parse(e.data); } catch { return; } this.message(ws, r, m); });
+      ws.accept(); try { ws.binaryType = 'arraybuffer'; } catch {} this.socks.set(ws, r);
+      ws.addEventListener('message', e => {
+        if (typeof e.data !== 'string') { const c = this.call; if (c?.b && (ws === c.a || ws === c.b) && e.data.byteLength < 200000) try { (ws === c.a ? c.b : c.a).send(e.data); } catch {} return; }
+        let m; try { m = JSON.parse(e.data); } catch { return; } this.message(ws, r, m); });
       const gone = () => { if (!this.socks.delete(ws)) return; const c = this.call; if (c && (c.a === ws || c.b === ws)) c.b ? this.call = null : this.end(c.id); };
       ws.addEventListener('close', gone); ws.addEventListener('error', gone);
       const c = this.call; if (c && !c.b && c.from !== r) this.tell(ws, { t: 'ring', id: c.id });

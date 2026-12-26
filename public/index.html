@@ -33,9 +33,10 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 #dad,#adult{justify-content:flex-start}
 #ringing .face{width:min(50vw,40vh);height:min(50vw,40vh)}body.isdad #face2,body.isdad #face3{display:none}
 #call{padding:0;background:#160d2b}
-#them{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#160d2b}
+#them,#far{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#160d2b}
 #me{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));width:24vmin;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:4px solid #fff;transform:scaleX(-1);background:#444}
-#hang{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+#far[hidden]{display:none}
+#hang{white-space:nowrap;position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
 #cstat{position:fixed;top:45%;left:0;right:0;text-align:center;color:#fff;font-size:26px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
@@ -58,7 +59,7 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 
 <section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button></section>
 
-<section id="call"><video id="them" autoplay playsinline></video><video id="me" autoplay playsinline muted></video><div id="cstat">Connecting…</div><button id="hang" class="big red">Hang up</button></section>
+<section id="call"><video id="them" autoplay playsinline></video><video id="me" autoplay playsinline muted></video><canvas id="far" hidden></canvas><div id="cstat">Connecting…</div><button id="hang" class="big red">Hang up</button></section>
 
 <script>//---------------------------------------------------------------------
 //
@@ -2378,10 +2379,10 @@ const denied=()=>message('Camera is off','A grown-up needs to allow the camera a
 
 // Connection to the ringing service
 const send=m=>{if(ws?.readyState===1){ws.send(JSON.stringify(m));return true}return false};
-function connect(){if(!key||ws&&ws.readyState<2)return;const w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+api('ws'));
+function connect(){if(!key||ws&&ws.readyState<2)return;const w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+api('ws'));w.binaryType='arraybuffer';
  w.onopen=()=>{retry=500;const c=cur;if(c?.out&&!c.sent&&c.stream)ring(c)};
- w.onmessage=e=>{if(w===ws)onmsg(JSON.parse(e.data))};
- w.onclose=()=>{if(w!==ws)return;ws=null;if(inc){inc=null;tone(false);home()}if(cur&&cur.out&&cur.sent&&!cur.pc)fail(cur);setTimeout(connect,retry=Math.min(retry*2,15000))}}
+ w.onmessage=e=>{if(w!==ws)return;typeof e.data==='string'?onmsg(JSON.parse(e.data)):cur?.relay?.take(e.data)};
+ w.onclose=()=>{if(w!==ws)return;ws=null;if(inc){inc=null;tone(false);home()}if(cur&&(cur.relay||cur.out&&cur.sent&&!cur.pc))fail(cur);setTimeout(connect,retry=Math.min(retry*2,15000))}}
 let beat=0;setInterval(()=>{if(ws?.readyState===1){if(beat>1){beat=0;ws.close();return}beat++;send({t:'ping'})}},20000);
 function onmsg(m){beat=0;const c=cur;
  if(m.t==='ring'){if(c){if(c.out&&!c.pc&&(m.cross||!c.sent)){const s=c.stream;c.stream=null;finish();inc=m.id;answer(s)}return}incoming(m.id)}
@@ -2391,7 +2392,7 @@ function onmsg(m){beat=0;const c=cur;
   else if(c?.id===m.id){const was=c.pc;finish();if(was)message('Call finished',isKid()?'Bye bye!':'');
    else if(m.why==='busy')isKid()?message('Daddy is busy','He knows you called!'):message('Not right now','The iPad said no to the call.');
    else message(isKid()?"Daddy can't answer yet":'No answer','Try again in a little while.')}}}
-function finish(){const c=cur;cur=null;tone(false);if(!c)return;c.timers.forEach(clearTimeout);c.pc?.close();c.stream?.getTracks().forEach(t=>t.stop());$('them').srcObject=$('me').srcObject=null;wake?.release().catch(()=>{});wake=null}
+function finish(){const c=cur;cur=null;tone(false);if(!c)return;c.timers.forEach(clearTimeout);c.pc?.close();c.relay?.stop();c.stream?.getTracks().forEach(t=>t.stop());$('them').srcObject=$('me').srcObject=null;wake?.release().catch(()=>{});wake=null}
 function fail(c){if(cur!==c)return;send({t:'end',id:c.id});finish();message("Couldn't connect",'Check the Wi-Fi on both devices and try again.')}
 
 // Calling
@@ -2401,22 +2402,39 @@ async function place(){if(cur||inc)return;audio();$('ct').textContent='Calling '
  if(cur!==c){s.getTracks().forEach(t=>t.stop());return}
  c.stream=s;connect();ring(c);c.timers.push(setTimeout(()=>{if(!c.sent)fail(c)},10000))}
 function incoming(id){if(inc===id)return;inc=id;$('rt').textContent=them()+' is calling!';show('ringing');tone(true,true)}
+function mine(c){const v=$('me');v.srcObject=c.stream;v.play().catch(()=>{})}
 function clearInc(){inc=null;tone(false);navigator.serviceWorker?.getRegistration().then(r=>r?.getNotifications()).then(l=>l?.forEach(n=>n.close())).catch(()=>{})}
 async function answer(ready){const id=inc;if(!id)return;clearInc();audio();const c=cur={id,timers:[]};wait(c);
  let s=ready;try{s=s||await media()}catch{send({t:'end',id,why:'busy'});if(cur===c){finish();denied()}return}
  if(cur!==c){s.getTracks().forEach(t=>t.stop());return}
- c.stream=s;$('me').srcObject=s;peer(c);if(!send({t:'take',id}))fail(c)}
-function wait(c){$('cstat').textContent='Connecting…';show('call');c.timers.push(setTimeout(()=>{if(!c.live)fail(c)},30000))}
+ c.stream=s;mine(c);peer(c);if(!send({t:'take',id}))fail(c)}
+function wait(c){$('cstat').textContent='Connecting…';show('call')}
 // Video goes straight between the two devices, encrypted by the browser.
-function peer(c){const pc=c.pc=new RTCPeerConnection(ICE);c.q=[];c.stream.getTracks().forEach(t=>pc.addTrack(t,c.stream));
+function peer(c){c.timers.push(setTimeout(()=>{if(!c.live)viaServer(c,true)},4000),setTimeout(()=>{if(!c.live)fail(c)},30000));const pc=c.pc=new RTCPeerConnection(ICE);c.q=[];c.stream.getTracks().forEach(t=>pc.addTrack(t,c.stream));
  pc.onicecandidate=e=>e.candidate&&send({t:'sig',id:c.id,d:{ice:e.candidate}});
- pc.ontrack=e=>{if(cur!==c)return;$('them').srcObject=e.streams[0];$('them').play().catch(()=>{})};
- pc.onconnectionstatechange=()=>{if(cur!==c)return;if(pc.connectionState==='connected'){c.live=true;$('cstat').textContent='';navigator.wakeLock?.request('screen').then(w=>cur===c?wake=w:w.release()).catch(()=>{})}
-  if(pc.connectionState==='disconnected')$('cstat').textContent='Reconnecting…';if(pc.connectionState==='failed')fail(c)}}
-async function talk(c){if(c.pc)return;tone(false);c.timers.forEach(clearTimeout);$('me').srcObject=c.stream;wait(c);peer(c);await c.pc.setLocalDescription(await c.pc.createOffer());send({t:'sig',id:c.id,d:{sdp:c.pc.localDescription}})}
-async function signal(c,d){const pc=c.pc;if(d.ice){if(pc.remoteDescription)await pc.addIceCandidate(d.ice);else c.q.push(d.ice);return}
- await pc.setRemoteDescription(d.sdp);for(const i of c.q.splice(0))await pc.addIceCandidate(i);
+ pc.ontrack=e=>{if(cur!==c||c.relay)return;$('them').srcObject=e.streams[0];$('them').play().catch(()=>{})};
+ pc.onconnectionstatechange=()=>{if(cur!==c||c.relay)return;if(pc.connectionState==='connected'){c.live=true;$('cstat').textContent='';navigator.wakeLock?.request('screen').then(w=>cur===c?wake=w:w.release()).catch(()=>{})}
+  if(pc.connectionState==='disconnected')$('cstat').textContent='Reconnecting…';if(pc.connectionState==='failed')viaServer(c,true)}}
+async function talk(c){if(c.pc)return;tone(false);c.timers.forEach(clearTimeout);wait(c);mine(c);peer(c);await c.pc.setLocalDescription(await c.pc.createOffer());send({t:'sig',id:c.id,d:{sdp:c.pc.localDescription}})}
+async function signal(c,d){const pc=c.pc;if(d.relay){viaServer(c);return}if(c.relay)return;if(d.ice){if(pc.remoteDescription)await pc.addIceCandidate(d.ice);else c.q.push(d.ice);return}
+ await pc.setRemoteDescription(d.sdp);for(const i of c.q.splice(0))await pc.addIceCandidate(i).catch(()=>{});
  if(d.sdp.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());send({t:'sig',id:c.id,d:{sdp:pc.localDescription}})}}
+
+// Backup route: small pictures and sound through the ringing service, for when the devices can't reach each other.
+const WORK=`registerProcessor('mic',class extends AudioWorkletProcessor{constructor(){super();this.b=[];this.p=0;this.s=0;this.n=0}
+process(i){const x=i[0][0];if(x)for(let k=0;k<x.length;k++){this.s+=x[k];this.n++;this.p+=16000;if(this.p>=sampleRate){this.p-=sampleRate;this.b.push(this.s/this.n);this.s=this.n=0}}
+if(this.b.length>=960){const o=new Int16Array(961);o[0]=2;for(let k=0;k<960;k++)o[k+1]=Math.max(-1,Math.min(1,this.b[k]))*32767;this.b=this.b.slice(960);this.port.postMessage(o.buffer,[o.buffer])}return true}})`;
+function viaServer(c,tell){if(cur!==c||c.relay||!c.stream)return;if(tell)send({t:'sig',id:c.id,d:{relay:1}});
+ const far=$('far'),g=far.getContext('2d'),small=document.createElement('canvas'),sg=small.getContext('2d'),me=$('me');let on=true,busy=false,drawing=false,at=0,src,mic;
+ const out=b=>{if(on&&ws?.readyState===1&&ws.bufferedAmount<150000)ws.send(b)};
+ const shot=setInterval(()=>{if(busy||!me.videoWidth||ws?.bufferedAmount>60000)return;const k=Math.min(1,480/Math.max(me.videoWidth,me.videoHeight));small.width=me.videoWidth*k;small.height=me.videoHeight*k;sg.drawImage(me,0,0,small.width,small.height);busy=true;
+  small.toBlob(b=>{busy=false;if(b)new Blob([new Uint8Array([1,0]),b]).arrayBuffer().then(out)},'image/jpeg',.55)},100);
+ (async()=>{audio();const u=URL.createObjectURL(new Blob([WORK],{type:'text/javascript'}));await ac.audioWorklet.addModule(u);if(!on)return;src=ac.createMediaStreamSource(new MediaStream(c.stream.getAudioTracks()));mic=new AudioWorkletNode(ac,'mic',{numberOfInputs:1,channelCount:1,channelCountMode:'explicit'});mic.port.onmessage=e=>out(e.data);src.connect(mic);const q=ac.createGain();q.gain.value=0;mic.connect(q).connect(ac.destination)})().catch(()=>{});
+ c.relay={stop(){on=false;clearInterval(shot);src?.disconnect();mic?.disconnect();far.hidden=true},
+  take(b){const kind=new Uint8Array(b,0,1)[0];if(!c.live){c.live=true;$('cstat').textContent='';navigator.wakeLock?.request('screen').then(w=>cur===c?wake=w:w.release()).catch(()=>{})}
+   if(kind===1&&!drawing){drawing=true;createImageBitmap(new Blob([new Uint8Array(b,2)],{type:'image/jpeg'})).then(i=>{if(on){if(far.width!==i.width||far.height!==i.height){far.width=i.width;far.height=i.height}g.drawImage(i,0,0);far.hidden=false}i.close()}).catch(()=>{}).then(()=>drawing=false)}
+   if(kind===2&&ac?.state==='running'){const p=new Int16Array(b,2),a=ac.createBuffer(1,p.length,16000),f=a.getChannelData(0);for(let i=0;i<p.length;i++)f[i]=p[i]/32768;const now=ac.currentTime;if(at<now+.02)at=now+.12;if(at>now+.6)return;const s=ac.createBufferSource();s.buffer=a;s.connect(ac.destination);s.start(at);at+=a.duration}}};
+ c.live=false;$('cstat').textContent='Connecting…';$('them').srcObject=null;c.pc?.close();c.timers.push(setTimeout(()=>{if(cur===c&&!c.live)fail(c)},15000))}
 
 // Ringing while the app is closed
 const say=(cls,t)=>each(cls,e=>e.textContent=t);
