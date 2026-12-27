@@ -36,6 +36,16 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 #them,#far{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#160d2b}
 #me{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));width:24vmin;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:4px solid #fff;transform:scaleX(-1);background:#444}
 #far[hidden]{display:none}
+#mefx{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));width:24vmin;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:4px solid #fff;transform:scaleX(-1)}
+#mefx[hidden],#boom[hidden],#funbox[hidden]{display:none}
+#boom{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#fun{position:fixed;left:12px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 10px));width:76px;height:76px;min-height:0;padding:0;background:#ffd23f;color:#2b1b4d;font-size:20px}
+#funbox{position:fixed;left:0;right:0;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 108px);display:grid;gap:8px;text-align:center}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 14px;scrollbar-width:none;touch-action:pan-x}.strip::before,.strip::after{content:'';margin:auto}
+.strip button{flex:none;width:68px;height:68px;min-height:0;padding:0;font-size:36px;line-height:1;background:#ffffffe8;color:#2b1b4d;border:4px solid transparent}.strip button.sel{border-color:#ffd23f;background:#fff}
+#booms button{background:#ff5fa2}
+#fnote{color:#fff;font-size:17px;min-height:25px;text-shadow:0 1px 4px #000}
+#call #hang{padding-inline:34px}
 #hang{white-space:nowrap;position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
 #cstat{position:fixed;top:45%;left:0;right:0;text-align:center;color:#fff;font-size:26px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -47,7 +57,7 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 <div class="step"><h2>2. Test it</h2><p>Tap this, then lock your phone. It rings after about 10 seconds.</p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div>
 <div class="step"><h2>3. Pair the iPad</h2><p>Point the iPad's camera at this code and open the link in Safari. Then tap Share, Add to Home Screen, and open it from the new icon.</p><div id="qr"></div><p>Keep this code private. Anyone who has it can use your call line.</p></div>
 <div class="step"><h2>4. Turn on ringing on the iPad</h2><p>On the iPad, press and hold "Hold for grown-ups" and follow the steps there.</p></div>
-<p class="ver">Version 3</p>
+<p class="ver">Version 4</p>
 </section>
 
 <section id="ringing" class="ring"><h1 id="rt"></h1><div class="face" id="face3"></div><button id="answer" class="big green">Answer</button><button id="decline" class="red">Can't talk now</button></section>
@@ -58,11 +68,11 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 
 <section id="msg"><h1 id="mt"></h1><p id="mp"></p><button id="mb" class="big">OK</button></section>
 
-<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 3</p></section>
+<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 4</p></section>
 
-<section id="call"><video id="them" autoplay playsinline></video><video id="me" autoplay playsinline muted></video><canvas id="far" hidden></canvas><div id="cstat">Connecting…</div><button id="hang" class="big red">Hang up</button></section>
+<section id="call"><video id="them" autoplay playsinline></video><video id="me" autoplay playsinline muted></video><canvas id="far" hidden></canvas><div id="cstat">Connecting…</div><canvas id="mefx" hidden></canvas><canvas id="boom" hidden></canvas><div id="funbox" hidden><div id="fnote" role="status"></div><div class="strip" id="booms"></div><div class="strip" id="looks"></div></div><button id="fun" aria-expanded="false">Fun</button><button id="hang" class="big red">Hang up</button></section>
 
-<script>//---------------------------------------------------------------------
+<script src="/fx.js"></script><script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
 //
@@ -2393,7 +2403,7 @@ function onmsg(m){beat=0;const c=cur;
   else if(c?.id===m.id){const was=c.pc;finish();if(was)message('Call finished',isKid()?'Bye bye!':'');
    else if(m.why==='busy')isKid()?message('Daddy is busy','He knows you called!'):message('Not right now','The iPad said no to the call.');
    else message(isKid()?"Daddy can't answer yet":'No answer','Try again in a little while.')}}}
-function finish(){const c=cur;cur=null;tone(false);if(!c)return;c.timers.forEach(clearTimeout);c.pc?.close();c.relay?.stop();c.stream?.getTracks().forEach(t=>t.stop());$('them').srcObject=$('me').srcObject=null;wake?.release().catch(()=>{});wake=null}
+function finish(){const c=cur;cur=null;tone(false);if(!c)return;c.timers.forEach(clearTimeout);c.pc?.close();c.relay?.stop();funOff(c);c.stream?.getTracks().forEach(t=>t.stop());$('them').srcObject=$('me').srcObject=null;wake?.release().catch(()=>{});wake=null}
 function fail(c){if(cur!==c)return;send({t:'end',id:c.id});finish();message("Couldn't connect",'Check the Wi-Fi on both devices and try again.')}
 
 // Calling
@@ -2417,9 +2427,23 @@ function peer(c){c.timers.push(setTimeout(()=>{if(!c.live)viaServer(c,true)},400
  pc.onconnectionstatechange=()=>{if(cur!==c||c.relay)return;if(pc.connectionState==='connected'){c.live=true;$('cstat').textContent='';navigator.wakeLock?.request('screen').then(w=>cur===c?wake=w:w.release()).catch(()=>{})}
   if(pc.connectionState==='disconnected')$('cstat').textContent='Reconnecting…';if(pc.connectionState==='failed')viaServer(c,true)}}
 async function talk(c){if(c.pc)return;tone(false);c.timers.forEach(clearTimeout);wait(c);mine(c);peer(c);await c.pc.setLocalDescription(await c.pc.createOffer());send({t:'sig',id:c.id,d:{sdp:c.pc.localDescription}})}
-async function signal(c,d){const pc=c.pc;if(d.relay){viaServer(c);return}if(c.relay)return;if(d.ice){if(pc.remoteDescription)await pc.addIceCandidate(d.ice);else c.q.push(d.ice);return}
+async function signal(c,d){const pc=c.pc;if(d.boom){if(BOOMS.some(b=>b[0]===d.boom))FX.boom($('boom'),d.boom);return}if(d.relay){viaServer(c);return}if(c.relay)return;if(d.ice){if(pc.remoteDescription)await pc.addIceCandidate(d.ice);else c.q.push(d.ice);return}
  await pc.setRemoteDescription(d.sdp);for(const i of c.q.splice(0))await pc.addIceCandidate(i).catch(()=>{});
  if(d.sdp.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());send({t:'sig',id:c.id,d:{sdp:pc.localDescription}})}}
+
+// Fun: hats and picture effects on your own camera, and things to throw that show on both screens
+const LOOKS=[['','Normal','🙂'],['bunny','Bunny','🐰'],['cat','Cat','🐱'],['unicorn','Unicorn','🦄'],['crown','Crown','👑'],['shades','Star glasses','🤩'],['clown','Clown','🤡'],['party','Party hat','🥳'],['mirror','Funny mirror','🤪'],['twins','Twins','👯'],['sea','Under the sea','🐠'],['snow','Snow','⛄'],['disco','Disco','🪩'],['rainbow','Rainbow','🌈'],['blocks','Blocks','🧱'],['film','Old film','🎬']];
+const BOOMS=[['hearts','Hearts','❤️'],['confetti','Confetti','🎉'],['balloons','Balloons','🎈'],['stars','Stars','⭐']];
+const strip=(id,l,f)=>$(id).append(...l.map(([k,t,i])=>{const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-label',t);b.dataset.k=k;b.onclick=()=>f(k);return b}));
+const videoSender=c=>c.pc&&!c.relay&&c.pc.getSenders().find(x=>x.track?.kind==='video');
+function pick(k){const c=cur;if(!c?.stream)return;document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));c.look=k;const cv=$('mefx');
+ if(k&&!c.fx)c.fx=FX.start($('me'),cv,t=>$('fnote').textContent=t);
+ c.fx?.set(k||null);cv.hidden=!k;
+ try{if(k&&!c.fxt)c.fxt=cv.captureStream(24).getVideoTracks()[0];videoSender(c)?.replaceTrack(k?c.fxt:c.stream.getVideoTracks()[0]).catch(()=>{})}catch{if(k)viaServer(c,true)}}
+function funOff(c){c.fx?.stop();c.fxt?.stop();c.look='';FX.clear();const cv=$('mefx');cv.hidden=true;$('funbox').hidden=true;$('fun').setAttribute('aria-expanded','false');$('fnote').textContent='';document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('sel',!b.dataset.k))}
+let threw=0;
+strip('looks',LOOKS,pick);strip('booms',BOOMS,k=>{if(!cur||Date.now()-threw<350)return;threw=Date.now();FX.boom($('boom'),k);send({t:'sig',id:cur.id,d:{boom:k}})});
+$('fun').onclick=()=>{const o=$('funbox').hidden=!$('funbox').hidden;$('fun').setAttribute('aria-expanded',String(!o))};
 
 // Backup route: small pictures and sound through the ringing service, for when the devices can't reach each other.
 const WORK=`registerProcessor('mic',class extends AudioWorkletProcessor{constructor(){super();this.b=[];this.p=0;this.s=0;this.n=0}
@@ -2428,7 +2452,7 @@ if(this.b.length>=960){const o=new Int16Array(961);o[0]=2;for(let k=0;k<960;k++)
 function viaServer(c,tell){if(cur!==c||c.relay||!c.stream)return;if(tell)send({t:'sig',id:c.id,d:{relay:1}});
  const far=$('far'),g=far.getContext('2d'),small=document.createElement('canvas'),sg=small.getContext('2d'),me=$('me');let on=true,busy=false,drawing=false,at=0,src,mic;
  const out=b=>{if(on&&ws?.readyState===1&&ws.bufferedAmount<150000)ws.send(b)};
- const shot=setInterval(()=>{if(busy||!me.videoWidth||ws?.bufferedAmount>60000)return;const k=Math.min(1,480/Math.max(me.videoWidth,me.videoHeight));small.width=me.videoWidth*k;small.height=me.videoHeight*k;sg.drawImage(me,0,0,small.width,small.height);busy=true;
+ const shot=setInterval(()=>{const fx=c.look&&$('mefx').width>300,v=fx?$('mefx'):me,vw=fx?v.width:me.videoWidth,vh=fx?v.height:me.videoHeight;if(busy||!vw||ws?.bufferedAmount>60000)return;const k=Math.min(1,480/Math.max(vw,vh));small.width=vw*k;small.height=vh*k;sg.drawImage(v,0,0,small.width,small.height);busy=true;
   small.toBlob(b=>{busy=false;if(b)new Blob([new Uint8Array([1,0]),b]).arrayBuffer().then(out)},'image/jpeg',.55)},100);
  (async()=>{audio();const u=URL.createObjectURL(new Blob([WORK],{type:'text/javascript'}));await ac.audioWorklet.addModule(u);if(!on)return;src=ac.createMediaStreamSource(new MediaStream(c.stream.getAudioTracks()));mic=new AudioWorkletNode(ac,'mic',{numberOfInputs:1,channelCount:1,channelCountMode:'explicit'});mic.port.onmessage=e=>out(e.data);src.connect(mic);const q=ac.createGain();q.gain.value=0;mic.connect(q).connect(ac.destination)})().catch(()=>{});
  c.relay={stop(){on=false;clearInterval(shot);src?.disconnect();mic?.disconnect();far.hidden=true},
