@@ -46,31 +46,48 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 #booms button{background:#ff5fa2}
 #fnote{color:#fff;font-size:17px;min-height:25px;text-shadow:0 1px 4px #000}
 #call #hang{padding-inline:34px}
+.playbtn{background:#7a3ff2}
+.solo-only{display:none!important}.solo .solo-only{display:inline-flex!important}
+.solo #them,.solo #far,.solo #cstat,.solo #hang{display:none}
+.solo #me,.solo #mefx:not([hidden]){inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
+.solo.rear #me,.solo.rear #mefx{transform:none}
+#shut{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);width:96px;height:96px;min-height:0;padding:0;background:#fff;border:8px solid #ff5fa2;box-shadow:0 0 0 5px #fff}
+#shut:active{transform:translateX(-50%) scale(.92)}
+#pics{position:fixed;right:12px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 10px));width:76px;height:76px;min-height:0;padding:0;border-radius:20px;border:4px solid #fff;background:#7a3ff2 center/cover;font-size:17px}
+#leave,#flip{position:fixed;top:max(14px,env(safe-area-inset-top));font-size:19px;background:#2b1b4dcc}#leave{left:12px}#flip{right:12px}
+#count{position:fixed;inset:0;display:grid;place-items:center;font-size:min(50vw,50vh);font-weight:800;color:#fff;text-shadow:0 6px 30px #000a;pointer-events:none}#count.flash{background:#fff}#count:empty:not(.flash){display:none}
+#album{justify-content:flex-start}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;width:min(100%,1000px)}
+#grid button{border-radius:18px;padding:0;aspect-ratio:1;width:100%;height:auto;border:5px solid #fff;background:#fff center/cover}
+#photo1{background:#160d2b}#shot1{max-width:100%;max-height:calc(100dvh - 190px);border-radius:20px;border:6px solid #fff}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #hang{white-space:nowrap;position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
 #cstat{position:fixed;top:45%;left:0;right:0;text-align:center;color:#fff;font-size:26px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <section id="setup"><h1>Set up Call Daddy</h1><p>Open this page on Daddy's phone first and tap the button. You'll pair the iPad in the next step.</p><button id="isdad">This is Daddy's phone</button></section>
 
-<section id="dad"><h1>Daddy's phone</h1><button id="callkid" class="big green">Call the iPad</button>
+<section id="dad"><h1>Daddy's phone</h1><button id="callkid" class="big green">Call the iPad</button><button class="playbtn">Play camera</button>
 <div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p></div>
 <div class="step"><h2>2. Test it</h2><p>Tap this, then lock your phone. It rings after about 10 seconds.</p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div>
 <div class="step"><h2>3. Pair the iPad</h2><p>Point the iPad's camera at this code and open the link in Safari. Then tap Share, Add to Home Screen, and open it from the new icon.</p><div id="qr"></div><p>Keep this code private. Anyone who has it can use your call line.</p></div>
 <div class="step"><h2>4. Turn on ringing on the iPad</h2><p>On the iPad, press and hold "Hold for grown-ups" and follow the steps there.</p></div>
-<p class="ver">Version 4</p>
+<p class="ver">Version 5</p>
 </section>
 
 <section id="ringing" class="ring"><h1 id="rt"></h1><div class="face" id="face3"></div><button id="answer" class="big green">Answer</button><button id="decline" class="red">Can't talk now</button></section>
 
-<section id="kid"><button id="gear">Hold for grown-ups</button><h1>Call Daddy</h1><button class="face" id="go" aria-label="Call Daddy"></button><p>Tap the picture!</p></section>
+<section id="kid"><button id="gear">Hold for grown-ups</button><h1>Call Daddy</h1><button class="face" id="go" aria-label="Call Daddy"></button><p>Tap the picture!</p><button class="playbtn">Play camera</button></section>
 
 <section id="calling" class="ring"><h1 id="ct"></h1><div class="face" id="face2"></div><button id="cancel" class="big red">Stop</button></section>
 
 <section id="msg"><h1 id="mt"></h1><p id="mp"></p><button id="mb" class="big">OK</button></section>
 
-<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 4</p></section>
+<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 5</p></section>
 
-<section id="call"><video id="them" autoplay playsinline></video><video id="me" autoplay playsinline muted></video><canvas id="far" hidden></canvas><div id="cstat">Connecting…</div><canvas id="mefx" hidden></canvas><canvas id="boom" hidden></canvas><div id="funbox" hidden><div id="fnote" role="status"></div><div class="strip" id="booms"></div><div class="strip" id="looks"></div></div><button id="fun" aria-expanded="false">Fun</button><button id="hang" class="big red">Hang up</button></section>
+<section id="album"><h1>My photos</h1><p id="anote"></p><div id="grid"></div><button id="aback">Back to camera</button></section>
+<section id="photo1"><img id="shot1" alt="Your photo"><div class="row"><button id="pback">Back</button><button id="psave" class="green">Save</button><button id="pdel" class="red">Delete</button></div></section>
+
+<section id="call"><video id="them" autoplay playsinline></video><video id="me" autoplay playsinline muted></video><canvas id="far" hidden></canvas><div id="cstat">Connecting…</div><canvas id="mefx" hidden></canvas><canvas id="boom" hidden></canvas><div id="funbox" hidden><div id="fnote" role="status"></div><div class="strip" id="booms"></div><div class="strip" id="looks"></div></div><div id="count" aria-hidden="true"></div><button id="fun" aria-expanded="false">Fun</button><button id="leave" class="solo-only">Home</button><button id="flip" class="solo-only">Flip</button><button id="shut" class="solo-only" aria-label="Take a photo"></button><button id="pics" class="solo-only">Photos</button><button id="hang" class="big red">Hang up</button></section>
 
 <script src="/fx.js"></script><script>//---------------------------------------------------------------------
 //
@@ -2408,11 +2425,11 @@ function fail(c){if(cur!==c)return;send({t:'end',id:c.id});finish();message("Cou
 
 // Calling
 const ring=c=>{c.sent=send({t:'call',id:c.id})};
-async function place(){if(cur||inc)return;audio();$('ct').textContent='Calling '+(isKid()?'Daddy':'the iPad')+'…';const c=cur={out:true,id:rnd(),timers:[]};show('calling');tone(true);
+async function place(){if(cur||inc)return;soloOff();audio();$('ct').textContent='Calling '+(isKid()?'Daddy':'the iPad')+'…';const c=cur={out:true,id:rnd(),timers:[]};show('calling');tone(true);
  let s;try{s=await media()}catch{if(cur===c){finish();denied()}return}
  if(cur!==c){s.getTracks().forEach(t=>t.stop());return}
  c.stream=s;connect();ring(c);c.timers.push(setTimeout(()=>{if(!c.sent)fail(c)},10000))}
-function incoming(id){if(inc===id)return;inc=id;$('rt').textContent=them()+' is calling!';show('ringing');tone(true,true)}
+function incoming(id){if(inc===id)return;soloOff();inc=id;$('rt').textContent=them()+' is calling!';show('ringing');tone(true,true)}
 function mine(c){const v=$('me');v.srcObject=c.stream;v.play().catch(()=>{})}
 function clearInc(){inc=null;tone(false);navigator.serviceWorker?.getRegistration().then(r=>r?.getNotifications()).then(l=>l?.forEach(n=>n.close())).catch(()=>{})}
 async function answer(ready){const id=inc;if(!id)return;clearInc();audio();const c=cur={id,timers:[]};wait(c);
@@ -2436,14 +2453,44 @@ const LOOKS=[['','Normal','🙂'],['bunny','Bunny','🐰'],['cat','Cat','🐱'],
 const BOOMS=[['hearts','Hearts','❤️'],['confetti','Confetti','🎉'],['balloons','Balloons','🎈'],['stars','Stars','⭐']];
 const strip=(id,l,f)=>$(id).append(...l.map(([k,t,i])=>{const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-label',t);b.dataset.k=k;b.onclick=()=>f(k);return b}));
 const videoSender=c=>c.pc&&!c.relay&&c.pc.getSenders().find(x=>x.track?.kind==='video');
-function pick(k){const c=cur;if(!c?.stream)return;document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));c.look=k;const cv=$('mefx');
- if(k&&!c.fx)c.fx=FX.start($('me'),cv,t=>$('fnote').textContent=t);
+function pick(k){const c=cur||solo;if(!c?.stream)return;document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));c.look=k;const cv=$('mefx');
+ if(k&&!c.fx)c.fx=FX.start($('me'),cv,t=>$('fnote').textContent=t,c.solo?1100:640);
  c.fx?.set(k||null);cv.hidden=!k;
- try{if(k&&!c.fxt)c.fxt=cv.captureStream(24).getVideoTracks()[0];videoSender(c)?.replaceTrack(k?c.fxt:c.stream.getVideoTracks()[0]).catch(()=>{})}catch{if(k)viaServer(c,true)}}
+ if(!c.solo)try{if(k&&!c.fxt)c.fxt=cv.captureStream(24).getVideoTracks()[0];videoSender(c)?.replaceTrack(k?c.fxt:c.stream.getVideoTracks()[0]).catch(()=>{})}catch{if(k)viaServer(c,true)}}
 function funOff(c){c.fx?.stop();c.fxt?.stop();c.look='';FX.clear();const cv=$('mefx');cv.hidden=true;$('funbox').hidden=true;$('fun').setAttribute('aria-expanded','false');$('fnote').textContent='';document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('sel',!b.dataset.k))}
 let threw=0;
-strip('looks',LOOKS,pick);strip('booms',BOOMS,k=>{if(!cur||Date.now()-threw<350)return;threw=Date.now();FX.boom($('boom'),k);send({t:'sig',id:cur.id,d:{boom:k}})});
+strip('looks',LOOKS,pick);strip('booms',BOOMS,k=>{if(!cur&&!solo||Date.now()-threw<350)return;threw=Date.now();FX.boom($('boom'),k);if(cur)send({t:'sig',id:cur.id,d:{boom:k}})});
 $('fun').onclick=()=>{const o=$('funbox').hidden=!$('funbox').hidden;$('fun').setAttribute('aria-expanded',String(!o))};
+
+// Play camera: the same effects without a call. Photos stay on this device.
+let solo=null;
+const eye=rear=>navigator.mediaDevices.getUserMedia({video:{facingMode:rear?'environment':'user',width:{ideal:1280}}});
+function soloOff(){const c=solo;if(!c)return;solo=null;funOff(c);c.stream?.getTracks().forEach(t=>t.stop());$('me').srcObject=null;document.body.classList.remove('solo','rear');$('count').textContent='';$('count').className=''}
+async function play(rear){if(cur||inc)return;soloOff();audio();const c=solo={solo:true,rear};let s;try{s=await eye(rear)}catch{if(solo===c){soloOff();denied()}return}
+ if(solo!==c){s.getTracks().forEach(t=>t.stop());return}
+ c.stream=s;document.body.classList.add('solo');document.body.classList.toggle('rear',!!rear);show('call');mine(c);$('funbox').hidden=false;$('fun').setAttribute('aria-expanded','true');thumb()}
+const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('call-daddy',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const photos=async(mode,f)=>{const d=await db();try{return await new Promise((ok,no)=>{const t=d.transaction('photos',mode),q=f(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
+const thumb=async()=>{const l=await photos('readonly',o=>o.getAll()).catch(()=>[]),p=l[l.length-1];$('pics').style.backgroundImage=p?`url(${p.src})`:'';$('pics').textContent=p?'':'Photos';$('pics').setAttribute('aria-label','Photos')};
+function snap(){const fx=solo.look&&$('mefx').width>300,v=fx?$('mefx'):$('me'),vw=fx?v.width:v.videoWidth,vh=fx?v.height:v.videoHeight;if(!vw)return null;
+ const k=1400/Math.max(innerWidth,innerHeight),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k),z=Math.max(w/vw,h/vh),o=document.createElement('canvas'),g=o.getContext('2d');o.width=w;o.height=h;
+ g.save();if(!solo.rear){g.translate(w,0);g.scale(-1,1)}g.drawImage(v,(w-vw*z)/2,(h-vh*z)/2,vw*z,vh*z);g.restore();const b=$('boom');if(!b.hidden)g.drawImage(b,0,0,w,h);return o.toDataURL('image/jpeg',.88)}
+const rest=ms=>new Promise(q=>setTimeout(q,ms));
+$('shut').onclick=async()=>{const c=solo,n=$('count');if(!c?.stream||c.busy)return;c.busy=true;
+ for(const i of[3,2,1]){n.textContent=i;tick(520);await rest(700);if(solo!==c)return}
+ n.textContent='';const src=snap();n.className='flash';tick(1100);await rest(130);n.className='';c.busy=false;if(!src)return;
+ try{if(await photos('readonly',o=>o.count())>=100){$('fnote').textContent='The album is full. Ask a grown-up to delete some.';return}await photos('readwrite',o=>o.put({id:Date.now(),src}));thumb()}catch{$('fnote').textContent="Couldn't keep that photo."}};
+function tick(f){if(ac?.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.16)}
+let open1=null;
+async function album(){soloOff();show('album');const l=(await photos('readonly',o=>o.getAll()).catch(()=>[])).reverse();$('anote').textContent=l.length?'':'No photos yet. Go and take one!';
+ $('grid').replaceChildren(...l.map((p,i)=>{const b=document.createElement('button');b.style.backgroundImage=`url(${p.src})`;b.setAttribute('aria-label','Photo '+(l.length-i));b.onclick=()=>{open1=p;$('shot1').src=p.src;$('pdel').textContent='Delete';show('photo1')};return b}))}
+$('pics').onclick=album;$('pback').onclick=album;$('aback').onclick=()=>play();
+$('leave').onclick=()=>{soloOff();home()};$('flip').onclick=()=>play(!solo?.rear);each('playbtn',b=>b.onclick=()=>play());
+$('pdel').onclick=async()=>{if($('pdel').textContent==='Delete'){$('pdel').textContent='Tap again to delete';return}await photos('readwrite',o=>o.delete(open1.id)).catch(()=>{});album()};
+$('psave').onclick=()=>{const b=atob(open1.src.split(',')[1]),f=new File([Uint8Array.from(b,x=>x.charCodeAt(0))],'photo-'+open1.id+'.jpg',{type:'image/jpeg'});
+ if(navigator.canShare?.({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&solo){soloOff();home()}});
 
 // Backup route: small pictures and sound through the ringing service, for when the devices can't reach each other.
 const WORK=`registerProcessor('mic',class extends AudioWorkletProcessor{constructor(){super();this.b=[];this.p=0;this.s=0;this.n=0}

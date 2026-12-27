@@ -39,7 +39,7 @@ window.FX = (() => {
   const load = () => finder ||= (async () => { await script('/face/face-api.js'); const f = window.faceapi; try { await f.tf.setBackend('webgl'); } catch { await f.tf.setBackend('cpu'); } await f.tf.ready(); await f.nets.tinyFaceDetector.loadFromUri('/face'); await f.nets.faceLandmark68TinyNet.loadFromUri('/face'); return f; })().catch(e => { finder = null; throw e; });
   const mid = p => ({ x: p.reduce((a, b) => a + b.x, 0) / p.length, y: p.reduce((a, b) => a + b.y, 0) / p.length });
 
-  function start(video, canvas, note) {
+  function start(video, canvas, note, size = 640) {
     const g = canvas.getContext('2d'), tmp = document.createElement('canvas'), small = document.createElement('canvas'); let name = null, on = true, face = null, seen = 0, looking = false, last = 0;
     async function look() {
       if (looking) return; looking = true;
@@ -59,7 +59,7 @@ window.FX = (() => {
     }
     function draw(now) {
       if (!on) return; requestAnimationFrame(draw); if (now - last < 38 || !name || !video.videoWidth) return; last = now;
-      const k = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight)), w = Math.round(video.videoWidth * k), h = Math.round(video.videoHeight * k), t = now / 1000;
+      const k = Math.min(1, size / Math.max(video.videoWidth, video.videoHeight)), w = Math.round(video.videoWidth * k), h = Math.round(video.videoHeight * k), t = now / 1000;
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       g.drawImage(video, 0, 0, w, h);
       if (LOOKS[name]) LOOKS[name](g, w, h, t, video, tmp);
