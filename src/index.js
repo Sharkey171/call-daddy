@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { newKeys, send } from './push.js';
-const KEY = /^[0-9a-f]{32}$/, ROLE = /^(dad|kid)$/, RING_MS = 60000, REPEAT_MS = 6000;
+const KEY = /^[0-9a-f]{32}$/, ROLE = /^(dad|kid)$/, RING_MS = 60000, REPEAT_MS = 6000, PIECE = 1 << 20, MAX_VIDEO = 40 << 20, KEEP = 20;
 const HOSTS = /(^|\.)(googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
@@ -46,6 +46,7 @@ export class Line extends DurableObject {
       const gone = () => { if (!this.socks.delete(ws)) return; const c = this.call; if (c && (c.a === ws || c.b === ws)) c.b ? this.call = null : this.end(c.id); };
       ws.addEventListener('close', gone); ws.addEventListener('error', gone);
       const c = this.call; if (c && !c.b && c.from !== r) this.tell(ws, { t: 'ring', id: c.id });
+      this.ctx.waitUntil(this.catchUp(ws, r));
       return new Response(null, { status: 101, webSocket: client });
     }
     if (u.pathname === '/api/key') return json({ key: (await this.keys()).pub });
@@ -62,6 +63,54 @@ export class Line extends DurableObject {
       await this.ctx.storage.put('test', r); await this.ctx.storage.setAlarm(Date.now() + 10000);
       return json({ ok: true });
     }
+    if (u.pathname.startsWith('/api/msg') || u.pathname === '/api/wave') return this.post(req, u, r);
+    return json({ error: 'not found' }, 404);
+  }
+  // Video messages and waves. Videos are kept in 1 MB pieces, the last KEEP in each direction.
+  async list() { return (await this.ctx.storage.get('msgs')) || []; }
+  async catchUp(ws, r) {
+    this.tell(ws, { t: 'inbox', n: (await this.list()).filter(m => m.from !== r && !m.seen).length });
+    const w = await this.ctx.storage.get('wave-' + r); if (w) { await this.ctx.storage.delete('wave-' + r); if (Date.now() - w < 864e5) this.tell(ws, { t: 'wave' }); }
+  }
+  async inbox(r) { const n = (await this.list()).filter(m => m.from !== r && !m.seen).length; this.all({ t: 'inbox', n }, r); }
+  async wipe(m) { for (let i = 0; i < m.parts; i++) await this.ctx.storage.delete(`v-${m.id}-${i}`); }
+  async post(req, u, r) {
+    const to = r === 'dad' ? 'kid' : 'dad', who = r === 'dad' ? 'Daddy' : 'The iPad', id = u.searchParams.get('id') || '', st = this.ctx.storage;
+    if (u.pathname === '/api/wave' && req.method === 'POST') {
+      const live = [...this.socks.values()].includes(to); this.all({ t: 'wave' }, to); if (!live) await st.put('wave-' + to, Date.now());
+      // A busy little hand can't flood the other phone with alerts.
+      if (Date.now() - (this['waved-' + r] || 0) > 10000) { this['waved-' + r] = Date.now(); this.ctx.waitUntil(this.alert(to, { title: `${who} is waving at you! 👋`, body: 'Tap to wave back', tag: 'wave', ttl: 3600 })); }
+      return json({ ok: true });
+    }
+    if (u.pathname === '/api/msgs') return json({ msgs: await this.list() });
+    if (!KEY.test(id)) return json({ error: 'bad message' }, 400);
+    if (u.pathname === '/api/msg' && req.method === 'POST') {
+      const type = (req.headers.get('content-type') || '').split(';')[0], thumb = req.headers.get('x-thumb') || '';
+      if (!/^video\/(mp4|webm)$/.test(type)) return json({ error: 'not a video' }, 415);
+      if (!req.body || +req.headers.get('content-length') > MAX_VIDEO) return json({ error: 'The video is too long' }, 413);
+      if ((await this.list()).some(m => m.id === id)) return json({ ok: true });
+      const m = { id, from: r, type, size: 0, parts: 0, at: Date.now(), seen: false, thumb: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,20000}$/.test(thumb) ? thumb : '' };
+      try {
+        let buf = new Uint8Array(PIECE), n = 0; const flush = async () => { if (n) { await st.put(`v-${id}-${m.parts}`, buf.slice(0, n)); m.parts++; n = 0; } };
+        for await (const c of req.body) { m.size += c.length; if (m.size > MAX_VIDEO) throw Error('The video is too long'); for (let i = 0; i < c.length;) { const k = Math.min(PIECE - n, c.length - i); buf.set(c.subarray(i, i + k), n); n += k; i += k; if (n === PIECE) await flush(); } }
+        await flush(); if (!m.size) throw Error('The video was empty');
+      } catch (e) { await this.wipe({ id, parts: m.parts + 1 }); return json({ error: e.message }, 400); }
+      const all = [...await this.list(), m], mine = all.filter(x => x.from === r), old = mine.slice(0, Math.max(0, mine.length - KEEP));
+      await st.put('msgs', all.filter(x => !old.includes(x))); for (const x of old) await this.wipe(x);
+      await this.inbox(to); this.ctx.waitUntil(this.alert(to, { title: `New video from ${r === 'dad' ? 'Daddy' : 'the iPad'}! 🎬`, body: 'Tap to watch', tag: 'video', ttl: 86400 }));
+      return json({ ok: true });
+    }
+    const l = await this.list(), m = l.find(x => x.id === id); if (!m) return json({ error: 'That video is gone' }, 404);
+    if (u.pathname === '/api/msg') {
+      const g = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || ''); let a = 0, z = m.size - 1;
+      if (g && (g[1] || g[2])) { if (g[1]) { a = +g[1]; if (g[2]) z = Math.min(z, +g[2]); } else a = Math.max(0, m.size - +g[2]); if (a > z) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${m.size}` } }); }
+      let i = Math.floor(a / PIECE); const last = Math.floor(z / PIECE);
+      const body = new ReadableStream({ pull: async c => { if (i > last) return c.close(); const p = new Uint8Array(await st.get(`v-${id}-${i}`)); c.enqueue(p.slice(Math.max(0, a - i * PIECE), Math.min(PIECE, z + 1 - i * PIECE))); i++; } }).pipeThrough(new FixedLengthStream(z - a + 1));
+      return new Response(body, { status: g ? 206 : 200, headers: { 'content-type': m.type, 'accept-ranges': 'bytes', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', ...(g ? { 'content-range': `bytes ${a}-${z}/${m.size}` } : {}) } });
+    }
+    if (req.method !== 'POST') return json({ error: 'not found' }, 404);
+    if (u.pathname === '/api/msgseen') { if (m.from !== r && !m.seen) { m.seen = true; await st.put('msgs', l); await this.inbox(r); } return json({ ok: true }); }
+    if (u.pathname === '/api/msgdel') { await st.put('msgs', l.filter(x => x !== m)); await this.wipe(m); await this.inbox(r); await this.inbox(to); return json({ ok: true }); }
     return json({ error: 'not found' }, 404);
   }
   async alarm() { const r = await this.ctx.storage.get('test'); if (r) { await this.ctx.storage.delete('test'); await this.alert(r, { title: 'Test ring', body: 'This is how a call will sound.' }); } }

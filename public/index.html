@@ -38,7 +38,7 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 #far[hidden]{display:none}
 #mefx{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));width:24vmin;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:4px solid #fff;transform:scaleX(-1)}
 #mefx[hidden],#boom[hidden],#funbox[hidden]{display:none}
-#boom{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#boom{z-index:5;position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #fun{position:fixed;left:12px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 10px));width:76px;height:76px;min-height:0;padding:0;background:#ffd23f;color:#2b1b4d;font-size:20px}
 #funbox{position:fixed;left:0;right:0;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 108px);display:grid;gap:8px;text-align:center}
 .strip{display:flex;gap:10px;overflow-x:auto;padding:4px 14px;scrollbar-width:none;touch-action:pan-x}.strip::before,.strip::after{content:'';margin:auto}
@@ -59,6 +59,15 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 #album{justify-content:flex-start}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;width:min(100%,1000px)}
 #grid button{border-radius:18px;padding:0;aspect-ratio:1;width:100%;height:auto;border:5px solid #fff;background:#fff center/cover}
 #photo1{background:#160d2b}#shot1{max-width:100%;max-height:calc(100dvh - 190px);border-radius:20px;border:6px solid #fff}
+.rec #pics,.rec #booms,.busyrec #flip,.busyrec #leave,.busyrec.direct #looks,.busyrec.direct #fun{display:none!important}
+.rec #shut{background:#e23b3b;border-color:#fff;box-shadow:0 0 0 5px #e23b3b}.busyrec #shut{border-radius:26px}
+#rtime{position:fixed;top:max(18px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#e23b3b;color:#fff;border-radius:99px;padding:6px 20px;font-size:22px;font-variant-numeric:tabular-nums}#rtime:empty{display:none}
+.wavebtn{background:#ff5fa2}.recbtn{background:#0b7fc7}.vidbtn{background:#2b1b4d;position:relative}.vidbtn.new{background:#e23b3b;animation:wob 1.2s infinite}
+#hello{position:fixed;inset:0;z-index:9;display:grid;align-content:center;justify-items:center;gap:18px;background:#ff5fa2e6;color:#fff;text-align:center;padding:24px}#hello[hidden]{display:none}#hello b{font-size:min(44vw,38vh);line-height:1;animation:hand .7s infinite}@keyframes hand{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+#hello.small{inset:auto 0 auto 0;top:0;padding:14px;gap:4px;pointer-events:none}#hello.small b{font-size:64px}#hello.small button{display:none}
+#inbox{justify-content:flex-start}.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;width:min(100%,1000px)}
+.vids button{border-radius:22px;padding:0;width:100%;height:auto;min-height:0;aspect-ratio:1;border:6px solid #fff;background:#7a3ff2 center/cover;display:flex;align-items:flex-end;justify-content:stretch;overflow:hidden}.vids button.new{border-color:#e23b3b}.vids span{flex:1;background:#2b1b4dd9;font-size:15px;padding:6px;line-height:1.2}
+#sendv,#watch{background:#160d2b;color:#fff}#sendv video,#watch video{max-width:100%;width:min(100%,900px);height:calc(100dvh - 230px);object-fit:contain;border-radius:20px;background:#000}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #hang{white-space:nowrap;position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
 #cstat{position:fixed;top:45%;left:0;right:0;text-align:center;color:#fff;font-size:26px}
@@ -66,29 +75,34 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 </style></head><body>
 <section id="setup"><h1>Set up Call Daddy</h1><p>Open this page on Daddy's phone first and tap the button. You'll pair the iPad in the next step.</p><button id="isdad">This is Daddy's phone</button></section>
 
-<section id="dad"><h1>Daddy's phone</h1><button id="callkid" class="big green">Call the iPad</button><button class="playbtn">Play camera</button>
+<section id="dad"><h1>Daddy's phone</h1><button id="callkid" class="big green">Call the iPad</button><div class="row"><button class="wavebtn">👋 Wave</button><button class="recbtn">🎥 Send a video</button><button class="vidbtn">Videos</button><button class="playbtn">Play camera</button></div>
 <div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p></div>
 <div class="step"><h2>2. Test it</h2><p>Tap this, then lock your phone. It rings after about 10 seconds.</p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div>
 <div class="step"><h2>3. Pair the iPad</h2><p>Point the iPad's camera at this code and open the link in Safari. Then tap Share, Add to Home Screen, and open it from the new icon.</p><div id="qr"></div><p>Keep this code private. Anyone who has it can use your call line.</p></div>
 <div class="step"><h2>4. Turn on ringing on the iPad</h2><p>On the iPad, press and hold "Hold for grown-ups" and follow the steps there.</p></div>
-<p class="ver">Version 5</p>
+<p class="ver">Version 6</p>
 </section>
 
 <section id="ringing" class="ring"><h1 id="rt"></h1><div class="face" id="face3"></div><button id="answer" class="big green">Answer</button><button id="decline" class="red">Can't talk now</button></section>
 
-<section id="kid"><button id="gear">Hold for grown-ups</button><h1>Call Daddy</h1><button class="face" id="go" aria-label="Call Daddy"></button><p>Tap the picture!</p><button class="playbtn">Play camera</button></section>
+<section id="kid"><button id="gear">Hold for grown-ups</button><h1>Call Daddy</h1><button class="face" id="go" aria-label="Call Daddy"></button><p>Tap the picture!</p><div class="row"><button class="wavebtn">👋 Wave</button><button class="recbtn">🎥 Send a video</button><button class="vidbtn">Videos</button><button class="playbtn">Play camera</button></div></section>
 
 <section id="calling" class="ring"><h1 id="ct"></h1><div class="face" id="face2"></div><button id="cancel" class="big red">Stop</button></section>
 
 <section id="msg"><h1 id="mt"></h1><p id="mp"></p><button id="mb" class="big">OK</button></section>
 
-<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 5</p></section>
+<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 6</p></section>
 
 <section id="album"><h1>My photos</h1><p id="anote"></p><div id="grid"></div><button id="aback">Back to camera</button></section>
 <section id="photo1"><img id="shot1" alt="Your photo"><div class="row"><button id="pback">Back</button><button id="psave" class="green">Save</button><button id="pdel" class="red">Delete</button></div></section>
 
-<section id="call"><video id="them" autoplay playsinline></video><video id="me" autoplay playsinline muted></video><canvas id="far" hidden></canvas><div id="cstat">Connecting…</div><canvas id="mefx" hidden></canvas><canvas id="boom" hidden></canvas><div id="funbox" hidden><div id="fnote" role="status"></div><div class="strip" id="booms"></div><div class="strip" id="looks"></div></div><div id="count" aria-hidden="true"></div><button id="fun" aria-expanded="false">Fun</button><button id="leave" class="solo-only">Home</button><button id="flip" class="solo-only">Flip</button><button id="shut" class="solo-only" aria-label="Take a photo"></button><button id="pics" class="solo-only">Photos</button><button id="hang" class="big red">Hang up</button></section>
+<section id="sendv"><video id="draftv" playsinline controls></video><p id="svnote" role="status"></p><div class="row"><button id="svgo" class="big green">Send</button><button id="svagain">Try again</button><button id="svbin" class="red">Bin it</button></div></section>
+<section id="inbox"><h1>Videos</h1><button class="recbtn">🎥 Send a video</button><p id="inote"></p><div class="vids" id="got"></div><h2 id="senth" hidden>Sent by you</h2><div class="vids" id="sent"></div><button id="iback">Home</button></section>
+<section id="watch"><video id="wv" playsinline controls></video><p id="wnote" role="status"></p><div class="row"><button id="wback">Back</button><button id="wreply" class="green">Send one back</button><button id="wsave">Save</button><button id="wdel" class="red">Delete</button></div></section>
 
+<section id="call"><video id="them" autoplay playsinline></video><video id="me" autoplay playsinline muted></video><canvas id="far" hidden></canvas><div id="cstat">Connecting…</div><canvas id="mefx" hidden></canvas><div id="funbox" hidden><div id="fnote" role="status"></div><div class="strip" id="booms"></div><div class="strip" id="looks"></div></div><div id="rtime"></div><div id="count" aria-hidden="true"></div><button id="fun" aria-expanded="false">Fun</button><button id="leave" class="solo-only">Home</button><button id="flip" class="solo-only">Flip</button><button id="shut" class="solo-only" aria-label="Take a photo"></button><button id="pics" class="solo-only">Photos</button><button id="hang" class="big red">Hang up</button></section>
+
+<canvas id="boom" hidden></canvas><div id="hello" role="status" hidden><b aria-hidden="true">👋</b><h1 id="hellot"></h1><button id="waveback" class="big">Wave back</button></div>
 <script src="/fx.js"></script><script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -2396,7 +2410,7 @@ const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cl
 let role,key,cur=null,inc=null,ws=null,retry=500,ac=null,toneT=null,wake=null;
 const isKid=()=>role==='kid',them=()=>isKid()?'Daddy':'The iPad';
 const show=id=>document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
-const home=()=>show(role||'setup');
+const home=()=>show(draft?'sendv':role||'setup');let draft=null;
 const api=p=>`/api/${p}?k=${key}&r=${role}`;
 function message(t,p){$('mt').textContent=t;$('mp').textContent=p||'';show('msg')}
 function audio(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}}
@@ -2412,7 +2426,7 @@ function connect(){if(!key||ws&&ws.readyState<2)return;const w=ws=new WebSocket(
  w.onmessage=e=>{if(w!==ws)return;typeof e.data==='string'?onmsg(JSON.parse(e.data)):cur?.relay?.take(e.data)};
  w.onclose=()=>{if(w!==ws)return;ws=null;if(inc){inc=null;tone(false);home()}if(cur&&(cur.relay||cur.out&&cur.sent&&!cur.pc))fail(cur);setTimeout(connect,retry=Math.min(retry*2,15000))}}
 let beat=0;setInterval(()=>{if(ws?.readyState===1){if(beat>1){beat=0;ws.close();return}beat++;send({t:'ping'})}},20000);
-function onmsg(m){beat=0;const c=cur;
+function onmsg(m){beat=0;const c=cur;if(m.t==='wave'){hello();return}if(m.t==='inbox'){badge(m.n);return}
  if(m.t==='ring'){if(c){if(c.out&&!c.pc&&(m.cross||!c.sent)){const s=c.stream;c.stream=null;finish();inc=m.id;answer(s)}return}incoming(m.id)}
  if(m.t==='taken'){if(inc===m.id){clearInc();home()}else if(c?.id===m.id&&c.out)talk(c)}
  if(m.t==='sig'&&c?.id===m.id&&c.pc)signal(c,m.d).catch(()=>{});
@@ -2425,13 +2439,13 @@ function fail(c){if(cur!==c)return;send({t:'end',id:c.id});finish();message("Cou
 
 // Calling
 const ring=c=>{c.sent=send({t:'call',id:c.id})};
-async function place(){if(cur||inc)return;soloOff();audio();$('ct').textContent='Calling '+(isKid()?'Daddy':'the iPad')+'…';const c=cur={out:true,id:rnd(),timers:[]};show('calling');tone(true);
+async function place(){if(cur||inc)return;soloOff();quiet();audio();$('ct').textContent='Calling '+(isKid()?'Daddy':'the iPad')+'…';const c=cur={out:true,id:rnd(),timers:[]};show('calling');tone(true);
  let s;try{s=await media()}catch{if(cur===c){finish();denied()}return}
  if(cur!==c){s.getTracks().forEach(t=>t.stop());return}
  c.stream=s;connect();ring(c);c.timers.push(setTimeout(()=>{if(!c.sent)fail(c)},10000))}
-function incoming(id){if(inc===id)return;soloOff();inc=id;$('rt').textContent=them()+' is calling!';show('ringing');tone(true,true)}
+function incoming(id){if(inc===id)return;soloOff();quiet();inc=id;$('rt').textContent=them()+' is calling!';show('ringing');tone(true,true)}
 function mine(c){const v=$('me');v.srcObject=c.stream;v.play().catch(()=>{})}
-function clearInc(){inc=null;tone(false);navigator.serviceWorker?.getRegistration().then(r=>r?.getNotifications()).then(l=>l?.forEach(n=>n.close())).catch(()=>{})}
+function clearInc(){inc=null;tone(false);navigator.serviceWorker?.getRegistration().then(r=>r?.getNotifications({tag:'call'})).then(l=>l?.forEach(n=>n.close())).catch(()=>{})}
 async function answer(ready){const id=inc;if(!id)return;clearInc();audio();const c=cur={id,timers:[]};wait(c);
  let s=ready;try{s=s||await media()}catch{send({t:'end',id,why:'busy'});if(cur===c){finish();denied()}return}
  if(cur!==c){s.getTracks().forEach(t=>t.stop());return}
@@ -2450,12 +2464,12 @@ async function signal(c,d){const pc=c.pc;if(d.boom){if(BOOMS.some(b=>b[0]===d.bo
 
 // Fun: hats and picture effects on your own camera, and things to throw that show on both screens
 const LOOKS=[['','Normal','🙂'],['bunny','Bunny','🐰'],['cat','Cat','🐱'],['unicorn','Unicorn','🦄'],['crown','Crown','👑'],['shades','Star glasses','🤩'],['clown','Clown','🤡'],['party','Party hat','🥳'],['mirror','Funny mirror','🤪'],['twins','Twins','👯'],['sea','Under the sea','🐠'],['snow','Snow','⛄'],['disco','Disco','🪩'],['rainbow','Rainbow','🌈'],['blocks','Blocks','🧱'],['film','Old film','🎬']];
-const BOOMS=[['hearts','Hearts','❤️'],['confetti','Confetti','🎉'],['balloons','Balloons','🎈'],['stars','Stars','⭐']];
+const BOOMS=[['hearts','Hearts','❤️'],['confetti','Confetti','🎉'],['balloons','Balloons','🎈'],['stars','Stars','⭐'],['waves','Waves','👋']];
 const strip=(id,l,f)=>$(id).append(...l.map(([k,t,i])=>{const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-label',t);b.dataset.k=k;b.onclick=()=>f(k);return b}));
 const videoSender=c=>c.pc&&!c.relay&&c.pc.getSenders().find(x=>x.track?.kind==='video');
 function pick(k){const c=cur||solo;if(!c?.stream)return;document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));c.look=k;const cv=$('mefx');
  if(k&&!c.fx)c.fx=FX.start($('me'),cv,t=>$('fnote').textContent=t,c.solo?1100:640);
- c.fx?.set(k||null);cv.hidden=!k;
+ c.fx?.set(k||(c.canvasrec?'plain':null));cv.hidden=!k&&!c.canvasrec;
  if(!c.solo)try{if(k&&!c.fxt)c.fxt=cv.captureStream(24).getVideoTracks()[0];videoSender(c)?.replaceTrack(k?c.fxt:c.stream.getVideoTracks()[0]).catch(()=>{})}catch{if(k)viaServer(c,true)}}
 function funOff(c){c.fx?.stop();c.fxt?.stop();c.look='';FX.clear();const cv=$('mefx');cv.hidden=true;$('funbox').hidden=true;$('fun').setAttribute('aria-expanded','false');$('fnote').textContent='';document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('sel',!b.dataset.k))}
 let threw=0;
@@ -2465,10 +2479,10 @@ $('fun').onclick=()=>{const o=$('funbox').hidden=!$('funbox').hidden;$('fun').se
 // Play camera: the same effects without a call. Photos stay on this device.
 let solo=null;
 const eye=rear=>navigator.mediaDevices.getUserMedia({video:{facingMode:rear?'environment':'user',width:{ideal:1280}}});
-function soloOff(){const c=solo;if(!c)return;solo=null;funOff(c);c.stream?.getTracks().forEach(t=>t.stop());$('me').srcObject=null;document.body.classList.remove('solo','rear');$('count').textContent='';$('count').className=''}
-async function play(rear){if(cur||inc)return;soloOff();audio();const c=solo={solo:true,rear};let s;try{s=await eye(rear)}catch{if(solo===c){soloOff();denied()}return}
+function soloOff(){const c=solo;if(!c)return;solo=null;c.stoprec?.(true);funOff(c);$('rtime').textContent='';c.stream?.getTracks().forEach(t=>t.stop());$('me').srcObject=null;document.body.classList.remove('solo','rear','rec','busyrec','direct');$('count').textContent='';$('count').className=''}
+async function play(rear,rec){if(cur||inc)return;soloOff();quiet();audio();const c=solo={solo:true,rear,rec};let s;try{s=await(rec?navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:{facingMode:rear?'environment':'user',width:{ideal:640},height:{ideal:480}}}):eye(rear))}catch{if(solo===c){soloOff();denied()}return}
  if(solo!==c){s.getTracks().forEach(t=>t.stop());return}
- c.stream=s;document.body.classList.add('solo');document.body.classList.toggle('rear',!!rear);show('call');mine(c);$('funbox').hidden=false;$('fun').setAttribute('aria-expanded','true');thumb()}
+ c.stream=s;document.body.classList.add('solo');document.body.classList.toggle('rec',!!rec);document.body.classList.toggle('rear',!!rear);show('call');mine(c);$('funbox').hidden=false;$('fun').setAttribute('aria-expanded','true');thumb()}
 const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('call-daddy',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const photos=async(mode,f)=>{const d=await db();try{return await new Promise((ok,no)=>{const t=d.transaction('photos',mode),q=f(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
 const thumb=async()=>{const l=await photos('readonly',o=>o.getAll()).catch(()=>[]),p=l[l.length-1];$('pics').style.backgroundImage=p?`url(${p.src})`:'';$('pics').textContent=p?'':'Photos';$('pics').setAttribute('aria-label','Photos')};
@@ -2476,21 +2490,65 @@ function snap(){const fx=solo.look&&$('mefx').width>300,v=fx?$('mefx'):$('me'),v
  const k=1400/Math.max(innerWidth,innerHeight),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k),z=Math.max(w/vw,h/vh),o=document.createElement('canvas'),g=o.getContext('2d');o.width=w;o.height=h;
  g.save();if(!solo.rear){g.translate(w,0);g.scale(-1,1)}g.drawImage(v,(w-vw*z)/2,(h-vh*z)/2,vw*z,vh*z);g.restore();const b=$('boom');if(!b.hidden)g.drawImage(b,0,0,w,h);return o.toDataURL('image/jpeg',.88)}
 const rest=ms=>new Promise(q=>setTimeout(q,ms));
-$('shut').onclick=async()=>{const c=solo,n=$('count');if(!c?.stream||c.busy)return;c.busy=true;
+$('shut').onclick=async()=>{const c=solo,n=$('count');if(c?.stoprec){c.stoprec();return}if(!c?.stream||c.busy)return;c.busy=true;
  for(const i of[3,2,1]){n.textContent=i;tick(520);await rest(700);if(solo!==c)return}
- n.textContent='';const src=snap();n.className='flash';tick(1100);await rest(130);n.className='';c.busy=false;if(!src)return;
+ n.textContent='';if(c.rec){c.busy=false;record(c);return}const src=snap();n.className='flash';tick(1100);await rest(130);n.className='';c.busy=false;if(!src)return;
  try{if(await photos('readonly',o=>o.count())>=100){$('fnote').textContent='The album is full. Ask a grown-up to delete some.';return}await photos('readwrite',o=>o.put({id:Date.now(),src}));thumb()}catch{$('fnote').textContent="Couldn't keep that photo."}};
 function tick(f){if(ac?.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.16)}
 let open1=null;
 async function album(){soloOff();show('album');const l=(await photos('readonly',o=>o.getAll()).catch(()=>[])).reverse();$('anote').textContent=l.length?'':'No photos yet. Go and take one!';
  $('grid').replaceChildren(...l.map((p,i)=>{const b=document.createElement('button');b.style.backgroundImage=`url(${p.src})`;b.setAttribute('aria-label','Photo '+(l.length-i));b.onclick=()=>{open1=p;$('shot1').src=p.src;$('pdel').textContent='Delete';show('photo1')};return b}))}
 $('pics').onclick=album;$('pback').onclick=album;$('aback').onclick=()=>play();
-$('leave').onclick=()=>{soloOff();home()};$('flip').onclick=()=>play(!solo?.rear);each('playbtn',b=>b.onclick=()=>play());
+$('leave').onclick=()=>{soloOff();home()};$('flip').onclick=()=>play(!solo?.rear,solo?.rec);each('playbtn',b=>b.onclick=()=>play());
 $('pdel').onclick=async()=>{if($('pdel').textContent==='Delete'){$('pdel').textContent='Tap again to delete';return}await photos('readwrite',o=>o.delete(open1.id)).catch(()=>{});album()};
 $('psave').onclick=()=>{const b=atob(open1.src.split(',')[1]),f=new File([Uint8Array.from(b,x=>x.charCodeAt(0))],'photo-'+open1.id+'.jpg',{type:'image/jpeg'});
  if(navigator.canShare?.({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&solo){soloOff();home()}});
+
+// Video messages: record, look at it, then send. Waves are a quick hello.
+const MAXREC=30,kinds=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'];
+function tiny(){const fx=solo.look&&$('mefx').width>300,v=fx?$('mefx'):$('me'),w=fx?v.width:v.videoWidth,h=fx?v.height:v.videoHeight,q=Math.min(w,h),o=document.createElement('canvas');o.width=o.height=200;o.getContext('2d').drawImage(v,(w-q)/2,(h-q)/2,q,q,0,0,200,200);return o.toDataURL('image/jpeg',.55)}
+function record(c){if(!window.MediaRecorder){soloOff();message("Can't record here",'This browser is too old to record video.');return}
+ const mic=c.stream.getAudioTracks(),cam=c.stream.getVideoTracks(),type=kinds.find(k=>MediaRecorder.isTypeSupported(k));let track=cam;
+ if(c.look)try{track=$('mefx').captureStream(24).getVideoTracks();c.canvasrec=true}catch{track=cam}
+ let mr;try{mr=new MediaRecorder(new MediaStream([...track,...mic]),{...(type?{mimeType:type}:{}),videoBitsPerSecond:1e6,audioBitsPerSecond:64000})}catch{soloOff();message("Can't record here",'Please try again.');return}
+ const parts=[],t0=Date.now();let thumb='',drop=false;document.body.classList.add('busyrec');document.body.classList.toggle('direct',!c.canvasrec);$('shut').setAttribute('aria-label','Stop recording');
+ const clock=()=>{const n=Math.floor((Date.now()-t0)/1000);$('rtime').textContent=n+' / '+MAXREC;if(!thumb&&n>=1)thumb=tiny();if(n>=MAXREC)c.stoprec?.()},tm=setInterval(clock,250);clock();
+ mr.ondataavailable=e=>e.data.size&&parts.push(e.data);
+ mr.onstop=()=>{if(drop)return;const kind=/mp4/.test(mr.mimeType||type||parts[0]?.type)?'video/mp4':'video/webm',blob=new Blob(parts,{type:kind});soloOff();if(blob.size<2000){message("That didn't record",'Please try again.');return}
+  draft={blob,kind,thumb,id:rnd(),url:URL.createObjectURL(blob)};$('draftv').src=draft.url;$('svnote').textContent='Watch it, then tap Send.';$('svgo').disabled=false;if(!cur&&!inc)show('sendv')};
+ mr.onerror=()=>{if(solo===c){soloOff();message("That didn't record",'Please try again.')}};
+ c.stoprec=x=>{clearInterval(tm);c.stoprec=null;drop=!!x;if(!x&&!thumb)try{thumb=tiny()}catch{}$('shut').setAttribute('aria-label','Take a photo');if(mr.state!=='inactive')mr.stop()};
+ mr.start(1000)}
+function noDraft(){$('draftv').pause();$('draftv').removeAttribute('src');if(draft)URL.revokeObjectURL(draft.url);draft=null}
+const quiet=()=>{$('draftv').pause();$('wv').pause()};
+$('svgo').onclick=()=>{const d=draft;if(!d)return;quiet();$('svgo').disabled=true;const x=new XMLHttpRequest();x.open('POST',api('msg')+'&id='+d.id);x.setRequestHeader('content-type',d.kind);if(d.thumb)x.setRequestHeader('x-thumb',d.thumb);
+ x.upload.onprogress=e=>{if(draft===d&&e.lengthComputable)$('svnote').textContent='Sending… '+Math.round(e.loaded/e.total*100)+'%'};
+ const bad=t=>{if(draft===d){$('svnote').textContent=t;$('svgo').disabled=false}};x.onerror=()=>bad("It didn't send. Check the Wi-Fi and tap Send again.");
+ x.onload=()=>{if(x.status!==200){let e;try{e=JSON.parse(x.responseText).error}catch{}bad("It didn't send. "+(e||'Tap Send again.'));return}if(draft===d)noDraft();if(!cur&&!inc)message('Sent!',(isKid()?'Daddy':'The iPad')+' will get an alert.');FX.boom($('boom'),'stars')};
+ $('svnote').textContent='Sending…';x.send(d.blob)};
+$('svagain').onclick=()=>{noDraft();play(false,true)};$('svbin').onclick=()=>{noDraft();home()};
+each('recbtn',b=>b.onclick=()=>play(false,true));
+function badge(n){each('vidbtn',b=>{b.textContent=n?(n>1?n+' new videos!':'New video!'):'Videos';b.classList.toggle('new',!!n)});if($('inbox').classList.contains('on'))inbox()}
+const when=t=>{const d=new Date(t),n=new Date,h=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return(d.toDateString()===n.toDateString()?'Today':d.toLocaleDateString([],{day:'numeric',month:'short'}))+' '+h};
+let open2=null;
+async function inbox(){quiet();show('inbox');let l;try{l=(await(await fetch(api('msgs'))).json()).msgs.reverse()}catch{$('inote').textContent="Couldn't get the videos. Check the Wi-Fi.";return}
+ const got=l.filter(m=>m.from!==role),sent=l.filter(m=>m.from===role);$('inote').textContent=got.length?'':'No videos yet.';$('senth').hidden=!sent.length;
+ const tile=(m,mine)=>{const b=document.createElement('button'),s=document.createElement('span');if(m.thumb)b.style.backgroundImage=`url(${m.thumb})`;b.classList.toggle('new',!mine&&!m.seen);s.textContent=(mine?(m.seen?'Watched':'Not watched yet'):m.seen?'':'New! ')+(mine?' · ':'')+when(m.at);b.append(s);b.onclick=()=>watch(m,mine);return b};
+ $('got').replaceChildren(...got.map(m=>tile(m)));$('sent').replaceChildren(...sent.map(m=>tile(m,true)))}
+function watch(m,mine){open2=m;const v=$('wv');$('wnote').textContent='';$('wdel').textContent='Delete';show('watch');v.src=api('msg')+'&id='+m.id;
+ v.onplaying=()=>{$('wnote').textContent='';if(!mine&&!m.seen){m.seen=true;post2('msgseen',m.id).catch(()=>{})}};v.onerror=()=>{if(v.getAttribute('src'))$('wnote').textContent="This video won't play here. Tap Save to open it another way."};v.play().catch(()=>{})}
+const post2=async(p,id)=>{const x=await fetch(api(p)+(id?'&id='+id:''),{method:'POST'});if(!x.ok)throw Error()};
+const unwatch=()=>{const v=$('wv');v.pause();v.removeAttribute('src');v.load()};
+each('vidbtn',b=>b.onclick=inbox);$('iback').onclick=home;$('wback').onclick=()=>{unwatch();inbox()};$('wreply').onclick=()=>{unwatch();play(false,true)};
+$('wdel').onclick=async()=>{if($('wdel').textContent==='Delete'){$('wdel').textContent='Tap again to delete';return}unwatch();await post2('msgdel',open2.id).catch(()=>{});inbox()};
+$('wsave').onclick=()=>{const a=document.createElement('a');a.href=api('msg')+'&id='+open2.id;a.download='video-'+open2.at+(open2.type==='video/mp4'?'.mp4':'.webm');a.click()};
+// Waves
+let helloT=null,waved=0;
+function hello(){const h=$('hello');$('hellot').textContent=(isKid()?'Daddy':'The iPad')+' says hi!';h.classList.toggle('small',!!(cur||inc||solo||draft));h.hidden=false;tick(660);setTimeout(()=>tick(880),180);navigator.vibrate?.([150,80,150]);clearTimeout(helloT);helloT=setTimeout(()=>h.hidden=true,h.classList.contains('small')?3500:9000)}
+async function wave(){if(Date.now()-waved<1500)return;waved=Date.now();audio();let ok=true;try{await post2('wave')}catch{ok=false}each('wavebtn',b=>b.textContent=ok?'👋 Sent!':"Didn't send");FX.boom($('boom'),'waves');setTimeout(()=>each('wavebtn',b=>b.textContent='👋 Wave'),2200)}
+each('wavebtn',b=>b.onclick=wave);$('waveback').onclick=()=>{$('hello').hidden=true;waved=0;wave()};$('hello').onclick=e=>{if(e.target.id!=='waveback')$('hello').hidden=true};
 
 // Backup route: small pictures and sound through the ringing service, for when the devices can't reach each other.
 const WORK=`registerProcessor('mic',class extends AudioWorkletProcessor{constructor(){super();this.b=[];this.p=0;this.s=0;this.n=0}

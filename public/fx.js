@@ -24,6 +24,7 @@ window.FX = (() => {
   const seeds = bits(46, () => ({ x: R(1), y: R(1), s: .5 + R(1), p: R(TAU) }));
   // Picture effects redraw the whole frame; v is the camera, g already holds the plain frame.
   const LOOKS = {
+    plain() {},
     mirror(g, w, h, t, v) { const n = 48; for (let i = 0; i < n; i++) { const a = i / n, warp = x => x + .055 * Math.sin(x * TAU * 1.5 + t * 1.6), p = Math.max(0, warp(a)), q = Math.min(1, warp((i + 1) / n)), z = 1 + .16 * Math.sin(a * TAU + t * 1.2); g.drawImage(v, p * v.videoWidth, v.videoHeight * (1 - 1 / Math.max(1, z)) / 2, Math.max(1, (q - p) * v.videoWidth), v.videoHeight / Math.max(1, z), a * w, 0, w / n + 1, h); } },
     twins(g, w, h, t, v) { g.drawImage(v, v.videoWidth * .25, 0, v.videoWidth * .5, v.videoHeight, 0, 0, w / 2, h); g.save(); g.translate(w, 0); g.scale(-1, 1); g.drawImage(v, v.videoWidth * .25, 0, v.videoWidth * .5, v.videoHeight, 0, 0, w / 2, h); g.restore(); },
     blocks(g, w, h, t, v, tmp) { const k = 44 / Math.max(w, h), a = Math.max(1, w * k | 0), b = Math.max(1, h * k | 0); tmp.width = a; tmp.height = b; tmp.getContext('2d').drawImage(v, 0, 0, a, b); g.save(); g.imageSmoothingEnabled = false; g.drawImage(tmp, 0, 0, w, h); g.restore(); },
@@ -77,7 +78,7 @@ window.FX = (() => {
     if (running) return; running = true; let last = performance.now();
     (function step(now) { const dt = Math.min(.05, Math.max(0, now - last) / 1000), t = now / 1000; last = now; g.clearRect(0, 0, canvas.width, canvas.height);
       parts = parts.filter(p => p.v < 0 ? p.y > -p.s * 3 : p.y < canvas.height + p.s * 3);
-      for (const p of parts) { p.y += p.v * dt; const x = p.x + Math.sin(t * 2.4 + p.p) * p.s; if (p.kind === 'hearts') heart(g, x, p.y, p.s, p.c); else if (p.kind === 'stars') star(g, x, p.y, p.s * 1.2, '#ffe14a', t + p.p); else if (p.kind === 'balloons') { g.strokeStyle = '#fff9'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, p.y + p.s * 1.6); g.lineTo(x, p.y + p.s * 4); g.stroke(); oval(g, x, p.y, p.s * 1.3, p.s * 1.6, p.c); oval(g, x - p.s * .4, p.y - p.s * .6, p.s * .2, p.s * .35, '#fff8', .5); } else { g.save(); g.translate(x, p.y); g.rotate(t * 3 + p.p); g.fillStyle = p.c; g.fillRect(-p.s * .5, -p.s * .25, p.s, p.s * .5); g.restore(); } }
+      for (const p of parts) { p.y += p.v * dt; const x = p.x + Math.sin(t * 2.4 + p.p) * p.s; if (p.kind === 'waves') { g.font = `${p.s * 2.6}px sans-serif`; g.textAlign = 'center'; g.save(); g.translate(x, p.y); g.rotate(Math.sin(t * 9 + p.p) * .35); g.fillText('👋', 0, 0); g.restore(); } else if (p.kind === 'hearts') heart(g, x, p.y, p.s, p.c); else if (p.kind === 'stars') star(g, x, p.y, p.s * 1.2, '#ffe14a', t + p.p); else if (p.kind === 'balloons') { g.strokeStyle = '#fff9'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, p.y + p.s * 1.6); g.lineTo(x, p.y + p.s * 4); g.stroke(); oval(g, x, p.y, p.s * 1.3, p.s * 1.6, p.c); oval(g, x - p.s * .4, p.y - p.s * .6, p.s * .2, p.s * .35, '#fff8', .5); } else { g.save(); g.translate(x, p.y); g.rotate(t * 3 + p.p); g.fillStyle = p.c; g.fillRect(-p.s * .5, -p.s * .25, p.s, p.s * .5); g.restore(); } }
       if (parts.length) requestAnimationFrame(step); else { running = false; canvas.hidden = true; } })(last);
   }
   return { start, boom, clear() { parts = []; } };

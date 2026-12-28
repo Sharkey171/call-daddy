@@ -31,6 +31,6 @@ export async function send(sub, keys, subject, data) {
   const sig = b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, enc.encode(head)));
   return fetch(sub.endpoint, {
     method: 'POST', redirect: 'manual', body: await encrypt(sub, JSON.stringify(data)),
-    headers: { TTL: '30', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: `vapid t=${head}.${sig}, k=${keys.pub}` },
+    headers: { TTL: String(data.ttl || 30), Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: `vapid t=${head}.${sig}, k=${keys.pub}` },
   });
 }
