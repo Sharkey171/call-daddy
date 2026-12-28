@@ -63,6 +63,12 @@ export class Line extends DurableObject {
       await this.ctx.storage.put('test', r); await this.ctx.storage.setAlarm(Date.now() + 10000);
       return json({ ok: true });
     }
+    // Lets the settings page show whether alerts really arrive on this device.
+    if (u.pathname === '/api/got' && req.method === 'POST') { await this.ctx.storage.put('got-' + r, Date.now()); this.all({ t: 'got' }, r); return json({ ok: true }); }
+    if (u.pathname === '/api/status' && req.method === 'POST') {
+      const b = await req.json().catch(() => ({})), g = n => this.ctx.storage.get(n);
+      return json({ known: !!b.endpoint && ((await g('subs-' + r)) || []).some(s => s.endpoint === b.endpoint), sent: (await g('sent-' + r)) || null, got: (await g('got-' + r)) || 0 });
+    }
     if (u.pathname.startsWith('/api/msg') || u.pathname === '/api/wave') return this.post(req, u, r);
     return json({ error: 'not found' }, 404);
   }
@@ -116,8 +122,9 @@ export class Line extends DurableObject {
   async alarm() { const r = await this.ctx.storage.get('test'); if (r) { await this.ctx.storage.delete('test'); await this.alert(r, { title: 'Test ring', body: 'This is how a call will sound.' }); } }
   async alert(r, data) {
     const name = 'subs-' + r, subs = (await this.ctx.storage.get(name)) || [], keys = await this.keys(), subject = await this.ctx.storage.get('origin');
-    const dead = [];
-    await Promise.all(subs.map(async s => { try { const x = await send(s, keys, subject, data); if (x.status === 404 || x.status === 410) dead.push(s.endpoint); else if (!x.ok) console.log('alert failed', x.status, await x.text()); } catch (e) { console.log('alert failed', e.message); } }));
+    const dead = []; let good = 0;
+    await Promise.all(subs.map(async s => { try { const x = await send(s, keys, subject, data); if (x.status === 404 || x.status === 410) dead.push(s.endpoint); else if (x.ok) good++; else console.log('alert failed', x.status, await x.text()); } catch (e) { console.log('alert failed', e.message); } }));
+    if (subs.length) await this.ctx.storage.put('sent-' + r, { at: Date.now(), ok: good > 0 });
     if (dead.length) await this.ctx.storage.put(name, ((await this.ctx.storage.get(name)) || []).filter(s => !dead.includes(s.endpoint)));
   }
   end(id, why) { if (this.call?.id === id) { clearInterval(this.call.timer); this.call = null; } this.all({ t: 'end', id, why }); }

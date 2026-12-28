@@ -38,6 +38,8 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 #far[hidden]{display:none}
 #mefx{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));width:24vmin;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:4px solid #fff;transform:scaleX(-1)}
 #mefx[hidden],#boom[hidden],#funbox[hidden]{display:none}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}.checks li{padding:10px 12px 10px 42px;border-radius:12px;background:#f1edf9;position:relative}.checks li::before{content:'?';position:absolute;left:14px;font-weight:800}.checks li.yes{background:#dcf5e5}.checks li.yes::before{content:'✓';color:#0b7a3b}.checks li.no{background:#fde0e0}.checks li.no::before{content:'✕';color:#c01f1f}
+.step ol{margin:0;padding-left:22px;display:grid;gap:10px}#ringoff[hidden]{display:none}#set{justify-content:flex-start}
 #boom{z-index:5;position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #fun{position:fixed;left:12px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 10px));width:76px;height:76px;min-height:0;padding:0;background:#ffd23f;color:#2b1b4d;font-size:20px}
 #funbox{position:fixed;left:0;right:0;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 108px);display:grid;gap:8px;text-align:center}
@@ -76,12 +78,17 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 <section id="setup"><h1>Set up Call Daddy</h1><p>Open this page on Daddy's phone first and tap the button. You'll pair the iPad in the next step.</p><button id="isdad">This is Daddy's phone</button></section>
 
 <section id="dad"><h1>Daddy's phone</h1><button id="callkid" class="big green">Call the iPad</button><div class="row"><button class="wavebtn">👋 Wave</button><button class="recbtn">🎥 Send a video</button><button class="vidbtn">Videos</button><button class="playbtn">Play camera</button></div>
-<div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p></div>
-<div class="step"><h2>2. Test it</h2><p>Tap this, then lock your phone. It rings after about 10 seconds.</p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div>
-<div class="step"><h2>3. Pair the iPad</h2><p>Point the iPad's camera at this code and open the link in Safari. Then tap Share, Add to Home Screen, and open it from the new icon.</p><div id="qr"></div><p>Keep this code private. Anyone who has it can use your call line.</p></div>
-<div class="step"><h2>4. Turn on ringing on the iPad</h2><p>On the iPad, press and hold "Hold for grown-ups" and follow the steps there.</p></div>
-<p class="ver">Version 6</p>
-</section>
+<button id="ringoff" class="red" hidden>Ringing is off. Tap to fix it.</button><button id="openset">⚙️ Settings</button></section>
+<section id="set"><h1>Settings</h1>
+<div class="step"><h2>Ring me anywhere</h2><p>Do this once and calls reach you in any app, or with the phone locked in your pocket.</p><ul class="checks"></ul><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div>
+<div class="step"><h2>Make it loud and reliable</h2><p>These are in your phone's own Settings app. You're using <b class="bname"></b>, so look for that name.</p><ol>
+<li><b>Stop the phone putting it to sleep.</b> Apps &gt; <span class="bname"></span> &gt; Battery &gt; Unrestricted.</li>
+<li><b>Pick a loud sound.</b> Apps &gt; <span class="bname"></span> &gt; Notifications &gt; Notification categories &gt; <span id="host"></span>. Choose Alert, then Sound, and pick a long one. If you can't see categories, first turn on Notifications &gt; Advanced settings &gt; Manage notification categories for each app.</li>
+<li><b>Let it through Do Not Disturb,</b> if you use it. Add <span class="bname"></span> to the apps allowed to interrupt.</li></ol></div>
+<div class="step"><h2>Pair the iPad</h2><p>Point the iPad's camera at this code and open the link in Safari. Then tap Share, Add to Home Screen, and open it from the new icon.</p><div id="qr"></div><p>Keep this code private. Anyone who has it can use your call line.</p></div>
+<div class="step"><h2>Ringing on the iPad</h2><p>On the iPad, press and hold "Hold for grown-ups" and follow the steps there.</p></div>
+<p class="ver">Version 7</p>
+<button id="setback">Done</button></section>
 
 <section id="ringing" class="ring"><h1 id="rt"></h1><div class="face" id="face3"></div><button id="answer" class="big green">Answer</button><button id="decline" class="red">Can't talk now</button></section>
 
@@ -91,7 +98,7 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 
 <section id="msg"><h1 id="mt"></h1><p id="mp"></p><button id="mb" class="big">OK</button></section>
 
-<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 6</p></section>
+<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><ul class="checks"></ul><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 7</p></section>
 
 <section id="album"><h1>My photos</h1><p id="anote"></p><div id="grid"></div><button id="aback">Back to camera</button></section>
 <section id="photo1"><img id="shot1" alt="Your photo"><div class="row"><button id="pback">Back</button><button id="psave" class="green">Save</button><button id="pdel" class="red">Delete</button></div></section>
@@ -2426,7 +2433,7 @@ function connect(){if(!key||ws&&ws.readyState<2)return;const w=ws=new WebSocket(
  w.onmessage=e=>{if(w!==ws)return;typeof e.data==='string'?onmsg(JSON.parse(e.data)):cur?.relay?.take(e.data)};
  w.onclose=()=>{if(w!==ws)return;ws=null;if(inc){inc=null;tone(false);home()}if(cur&&(cur.relay||cur.out&&cur.sent&&!cur.pc))fail(cur);setTimeout(connect,retry=Math.min(retry*2,15000))}}
 let beat=0;setInterval(()=>{if(ws?.readyState===1){if(beat>1){beat=0;ws.close();return}beat++;send({t:'ping'})}},20000);
-function onmsg(m){beat=0;const c=cur;if(m.t==='wave'){hello();return}if(m.t==='inbox'){badge(m.n);return}
+function onmsg(m){beat=0;const c=cur;if(m.t==='wave'){hello();return}if(m.t==='got'){checks();return}if(m.t==='inbox'){badge(m.n);return}
  if(m.t==='ring'){if(c){if(c.out&&!c.pc&&(m.cross||!c.sent)){const s=c.stream;c.stream=null;finish();inc=m.id;answer(s)}return}incoming(m.id)}
  if(m.t==='taken'){if(inc===m.id){clearInc();home()}else if(c?.id===m.id&&c.out)talk(c)}
  if(m.t==='sig'&&c?.id===m.id&&c.pc)signal(c,m.d).catch(()=>{});
@@ -2516,7 +2523,7 @@ function record(c){if(!window.MediaRecorder){soloOff();message("Can't record her
  const parts=[],t0=Date.now();let thumb='',drop=false;document.body.classList.add('busyrec');document.body.classList.toggle('direct',!c.canvasrec);$('shut').setAttribute('aria-label','Stop recording');
  const clock=()=>{const n=Math.floor((Date.now()-t0)/1000);$('rtime').textContent=n+' / '+MAXREC;if(!thumb&&n>=1)thumb=tiny();if(n>=MAXREC)c.stoprec?.()},tm=setInterval(clock,250);clock();
  mr.ondataavailable=e=>e.data.size&&parts.push(e.data);
- mr.onstop=()=>{if(drop)return;const kind=/mp4/.test(mr.mimeType||type||parts[0]?.type)?'video/mp4':'video/webm',blob=new Blob(parts,{type:kind});soloOff();if(blob.size<2000){message("That didn't record",'Please try again.');return}
+ mr.onstop=()=>{if(drop)return;const kind=/mp4/.test(mr.mimeType||type||parts[0]?.type)?'video/mp4':'video/webm',blob=new Blob(parts,{type:kind});soloOff();if(blob.size<2000){message("That didn't record",'Please try again.');return}if(blob.size>40<<20){message('That video is too big to send','Try a shorter one.');return}
   draft={blob,kind,thumb,id:rnd(),url:URL.createObjectURL(blob)};$('draftv').src=draft.url;$('svnote').textContent='Watch it, then tap Send.';$('svgo').disabled=false;if(!cur&&!inc)show('sendv')};
  mr.onerror=()=>{if(solo===c){soloOff();message("That didn't record",'Please try again.')}};
  c.stoprec=x=>{clearInterval(tm);c.stoprec=null;drop=!!x;if(!x&&!thumb)try{thumb=tiny()}catch{}$('shut').setAttribute('aria-label','Take a photo');if(mr.state!=='inactive')mr.stop()};
@@ -2576,11 +2583,22 @@ async function subscribe(){const reg=await navigator.serviceWorker.register('/sw
  s=s||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});await post('sub',s)}
 const can=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 async function ringOn(){if(!can()){say('rstat',isKid()?'Add Call Daddy to the Home Screen and open it from there first.':"This browser can't ring. Open this page in Chrome.");return}
- say('rstat','Turning on…');try{if(await Notification.requestPermission()!=='granted'){say('rstat','Notifications are blocked. Allow them for Call Daddy in Settings.');return}
- await subscribe();say('rstat','Ringing is on.')}catch(e){say('rstat',"Couldn't turn on ringing: "+e.message)}}
+ say('rstat','Turning on…');try{if(await Notification.requestPermission()!=='granted'){say('rstat','Alerts are blocked. See the red line above.');checks();return}
+ await subscribe();say('rstat','Ringing is on.');checks()}catch(e){say('rstat',"Couldn't turn on ringing: "+e.message)}}
 each('ringon',b=>b.onclick=ringOn);
-each('testring',b=>b.onclick=()=>{say('tstat','Sending…');post('test').then(()=>say('tstat','Lock the screen now…'),e=>say('tstat',"Couldn't send the test: "+e.message))});
+each('testring',b=>b.onclick=()=>{say('tstat','Sending…');post('test').then(()=>{say('tstat','Lock the screen now, or open another app. It rings in 10 seconds.');[12000,20000].forEach(t=>setTimeout(checks,t))},e=>say('tstat',"Couldn't send the test: "+e.message))});
 
+const browser=/SamsungBrowser/.test(navigator.userAgent)?'Samsung Internet':/Firefox|FxiOS/.test(navigator.userAgent)?'Firefox':/Edg/.test(navigator.userAgent)?'Edge':/Chrome|CriOS/.test(navigator.userAgent)?'Chrome':'your browser';
+each('bname',e=>e.textContent=browser);$('host').textContent=location.host;
+const stamp=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+async function checks(){if(!key)return;const ok=can(),perm=ok?Notification.permission:'none',rows=[];let sub=null,st=null;
+ rows.push(perm==='granted'?['yes','Alerts are allowed']:perm==='denied'?['no',isKid()?'Alerts are blocked. Open the iPad Settings app, then Notifications > Call Daddy.':`Alerts are blocked for this page. Tap the icon beside the address at the top of ${browser}, then Permissions, and allow Notifications.`]:perm==='none'?['no',isKid()?'Open Call Daddy from its Home Screen icon to get alerts.':"This browser can't get alerts. Use Samsung Internet or Chrome."]:['no','Alerts are not turned on yet']);
+ if(perm==='granted')try{sub=await(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()}catch{}
+ try{st=await(await fetch(api('status'),{method:'POST',body:JSON.stringify({endpoint:sub?.endpoint})})).json()}catch{}
+ const on=!!(sub&&st?.known);if(perm==='granted'&&st)rows.push(on?['yes','This device is signed up for calls']:['no','This device is not signed up yet. Tap Turn on ringing.']);
+ if(on&&st.sent)rows.push(!st.sent.ok?['no','The last alert was refused. Tap Turn on ringing again.']:st.got>=st.sent.at-3000?['yes','Last alert arrived at '+stamp(st.got)]:Date.now()-st.sent.at<8000?['','Alert sent, waiting for it to arrive…']:['no','The alert sent at '+stamp(st.sent.at)+" hasn't arrived. "+(isKid()?'Check Focus mode and notifications.':'Do step 1 below, then test again.')]);
+ each('checks',u=>u.replaceChildren(...rows.map(([c,t])=>{const l=document.createElement('li');l.className=c;l.textContent=t;return l})));if(st||perm!=='granted')$('ringoff').hidden=on}
+const openSet=()=>{show('set');scrollTo(0,0);checks()};$('openset').onclick=$('ringoff').onclick=openSet;$('setback').onclick=()=>{home();scrollTo(0,0)};
 function face(){const p=store.get('cd-photo');for(const e of[$('go'),$('face2'),$('face3')]){e.innerHTML=p?'':FACE;e.style.backgroundImage=p?`url(${p})`:''}}
 function boot(){const h=new URLSearchParams(location.search);let r=h.has('dad')?'dad':h.has('kid')?'kid':null,k=r&&h.get(r);
  if(!r){[r,k]=(store.get('cd-pair')||'').split(':');if(/^[0-9a-f]{32}$/.test(k||'')){location.replace('/?'+r+'='+k);return}}
@@ -2588,7 +2606,7 @@ function boot(){const h=new URLSearchParams(location.search);let r=h.has('dad')?
  role=r;key=k;store.set('cd-pair',r+':'+k);document.body.classList.toggle('isdad',r==='dad');
  if(r==='kid'){face();if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('addhome').style.display='none'}
  else{const q=qrcode(0,'M');q.addData(location.origin+'/?kid='+k);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:2})}
- home();connect();if(can()&&Notification.permission==='granted')subscribe().then(()=>say('rstat','Ringing is on.'),()=>{})}
+ home();connect();if(can()&&Notification.permission==='granted')subscribe().catch(()=>{}).then(checks);else checks()}
 
 $('isdad').onclick=()=>location.replace('/?dad='+rnd());
 $('go').onclick=$('callkid').onclick=place;addEventListener('pointerdown',audio);
@@ -2596,12 +2614,12 @@ $('cancel').onclick=()=>{const c=cur;finish();home();if(c)send({t:'end',id:c.id}
 $('hang').onclick=()=>{const c=cur;if(!c)return;finish();message('Call finished',isKid()?'Bye bye!':'');send({t:'end',id:c.id})};
 $('answer').onclick=()=>answer();$('decline').onclick=()=>{const id=inc;clearInc();home();send({t:'end',id,why:'busy'})};
 $('mb').onclick=home;$('back').onclick=home;
-let hold;$('gear').onpointerdown=()=>hold=setTimeout(()=>show('adult'),1500);for(const e of['onpointerup','onpointerleave','onpointercancel'])$('gear')[e]=()=>clearTimeout(hold);
+let hold;$('gear').onpointerdown=()=>hold=setTimeout(()=>{show('adult');checks()},1500);for(const e of['onpointerup','onpointerleave','onpointercancel'])$('gear')[e]=()=>clearTimeout(hold);
 $('gear').oncontextmenu=e=>e.preventDefault();
 $('perm').onclick=()=>media().then(s=>{s.getTracks().forEach(t=>t.stop());$('pstat').textContent='Ready.'},()=>$('pstat').textContent='Blocked. Allow the camera and microphone in Settings.');
 $('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const i=new Image;i.src=URL.createObjectURL(f);try{await i.decode()}catch{$('pstat').textContent="Couldn't read that photo.";return}
  const n=600,c=document.createElement('canvas');c.width=c.height=n;const s=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,n,n);store.set('cd-photo',c.toDataURL('image/jpeg',.85));face();$('pstat').textContent='Picture saved.'};
 addEventListener('pagehide',()=>{if(cur)send({t:'end',id:cur.id})});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){retry=500;connect()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;retry=500;if(!cur){const w=ws;ws=null;try{w?.close()}catch{}if(inc){inc=null;tone(false);home()}}connect();checks()});
 boot();
 }</script></body></html>
