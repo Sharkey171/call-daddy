@@ -16,7 +16,9 @@ export default {
     }
     const r = ['dad', 'kid'].find(x => KEY.test(q.get(x) || '')), me = r ? `/?${r}=${q.get(r)}` : '/';
     if (u.pathname === '/manifest.webmanifest') return new Response(JSON.stringify({
-      name: 'Call Daddy', short_name: 'Call Daddy', id: '/', start_url: me, scope: '/', display: 'standalone', background_color: '#ffd23f', theme_color: '#ffd23f',
+      name: 'Call Daddy', short_name: 'Call Daddy', id: '/', start_url: me, scope: '/',
+      // Installed as an app by Samsung Browser, the phone never shows alerts. A plain shortcut keeps them working.
+      display: r === 'dad' ? 'browser' : 'standalone', background_color: '#ffd23f', theme_color: '#ffd23f',
       icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png' }],
     }), { headers: { 'content-type': 'application/manifest+json' } });
     if (u.pathname === '/') {

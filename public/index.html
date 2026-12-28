@@ -87,7 +87,7 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 <li><b>Let it through Do Not Disturb,</b> if you use it. Add <span class="bname"></span> to the apps allowed to interrupt.</li></ol></div>
 <div class="step"><h2>Pair the iPad</h2><p>Point the iPad's camera at this code and open the link in Safari. Then tap Share, Add to Home Screen, and open it from the new icon.</p><div id="qr"></div><p>Keep this code private. Anyone who has it can use your call line.</p></div>
 <div class="step"><h2>Ringing on the iPad</h2><p>On the iPad, press and hold "Hold for grown-ups" and follow the steps there.</p></div>
-<p class="ver">Version 7</p>
+<p class="ver">Version 8</p>
 <button id="setback">Done</button></section>
 
 <section id="ringing" class="ring"><h1 id="rt"></h1><div class="face" id="face3"></div><button id="answer" class="big green">Answer</button><button id="decline" class="red">Can't talk now</button></section>
@@ -98,7 +98,7 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 
 <section id="msg"><h1 id="mt"></h1><p id="mp"></p><button id="mb" class="big">OK</button></section>
 
-<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><ul class="checks"></ul><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 7</p></section>
+<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><ul class="checks"></ul><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 8</p></section>
 
 <section id="album"><h1>My photos</h1><p id="anote"></p><div id="grid"></div><button id="aback">Back to camera</button></section>
 <section id="photo1"><img id="shot1" alt="Your photo"><div class="row"><button id="pback">Back</button><button id="psave" class="green">Save</button><button id="pdel" class="red">Delete</button></div></section>
@@ -2588,16 +2588,16 @@ async function ringOn(){if(!can()){say('rstat',isKid()?'Add Call Daddy to the Ho
 each('ringon',b=>b.onclick=ringOn);
 each('testring',b=>b.onclick=()=>{say('tstat','Sending…');post('test').then(()=>{say('tstat','Lock the screen now, or open another app. It rings in 10 seconds.');[12000,20000].forEach(t=>setTimeout(checks,t))},e=>say('tstat',"Couldn't send the test: "+e.message))});
 
-const browser=/SamsungBrowser/.test(navigator.userAgent)?'Samsung Internet':/Firefox|FxiOS/.test(navigator.userAgent)?'Firefox':/Edg/.test(navigator.userAgent)?'Edge':/Chrome|CriOS/.test(navigator.userAgent)?'Chrome':'your browser';
+const browser=/SamsungBrowser/.test(navigator.userAgent)?'Samsung Browser':/Firefox|FxiOS/.test(navigator.userAgent)?'Firefox':/Edg/.test(navigator.userAgent)?'Edge':/Chrome|CriOS/.test(navigator.userAgent)?'Chrome':'your browser';
 each('bname',e=>e.textContent=browser);$('host').textContent=location.host;
 const stamp=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-async function checks(){if(!key)return;const ok=can(),perm=ok?Notification.permission:'none',rows=[];let sub=null,st=null;
- rows.push(perm==='granted'?['yes','Alerts are allowed']:perm==='denied'?['no',isKid()?'Alerts are blocked. Open the iPad Settings app, then Notifications > Call Daddy.':`Alerts are blocked for this page. Tap the icon beside the address at the top of ${browser}, then Permissions, and allow Notifications.`]:perm==='none'?['no',isKid()?'Open Call Daddy from its Home Screen icon to get alerts.':"This browser can't get alerts. Use Samsung Internet or Chrome."]:['no','Alerts are not turned on yet']);
+async function checks(){if(!key)return;const ok=can(),perm=ok?Notification.permission:'none',rows=[];let sub=null,st=null;const lost=!isKid()&&browser==='Samsung Browser'&&matchMedia('(display-mode:standalone)').matches;if(lost)rows.push(['no','This is the installed app, and Samsung phones lose its alerts. Uninstall it, then open Call Daddy in Samsung Browser.']);
+ rows.push(perm==='granted'?['yes','Alerts are allowed']:perm==='denied'?['no',isKid()?'Alerts are blocked. Open the iPad Settings app, then Notifications > Call Daddy.':`Alerts are blocked for this page. Tap the icon beside the address at the top of ${browser}, then Permissions, and allow Notifications.`]:perm==='none'?['no',isKid()?'Open Call Daddy from its Home Screen icon to get alerts.':"This browser can't get alerts. Use Samsung Browser or Chrome."]:['no','Alerts are not turned on yet']);
  if(perm==='granted')try{sub=await(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()}catch{}
  try{st=await(await fetch(api('status'),{method:'POST',body:JSON.stringify({endpoint:sub?.endpoint})})).json()}catch{}
  const on=!!(sub&&st?.known);if(perm==='granted'&&st)rows.push(on?['yes','This device is signed up for calls']:['no','This device is not signed up yet. Tap Turn on ringing.']);
- if(on&&st.sent)rows.push(!st.sent.ok?['no','The last alert was refused. Tap Turn on ringing again.']:st.got>=st.sent.at-3000?['yes','Last alert arrived at '+stamp(st.got)]:Date.now()-st.sent.at<8000?['','Alert sent, waiting for it to arrive…']:['no','The alert sent at '+stamp(st.sent.at)+" hasn't arrived. "+(isKid()?'Check Focus mode and notifications.':'Do step 1 below, then test again.')]);
- each('checks',u=>u.replaceChildren(...rows.map(([c,t])=>{const l=document.createElement('li');l.className=c;l.textContent=t;return l})));if(st||perm!=='granted')$('ringoff').hidden=on}
+ if(on&&st.sent)rows.push(!st.sent.ok?['no','The last alert was refused. Tap Turn on ringing again.']:st.got>=st.sent.at-3000?['yes','Last alert reached the browser at '+stamp(st.got)]:Date.now()-st.sent.at<8000?['','Alert sent, waiting for it to arrive…']:['no','The alert sent at '+stamp(st.sent.at)+" hasn't arrived. "+(isKid()?'Check Focus mode and notifications.':'Do step 1 below, then test again.')]);
+ each('checks',u=>u.replaceChildren(...rows.map(([c,t])=>{const l=document.createElement('li');l.className=c;l.textContent=t;return l})));if(st||perm!=='granted')$('ringoff').hidden=on&&!lost}
 const openSet=()=>{show('set');scrollTo(0,0);checks()};$('openset').onclick=$('ringoff').onclick=openSet;$('setback').onclick=()=>{home();scrollTo(0,0)};
 function face(){const p=store.get('cd-photo');for(const e of[$('go'),$('face2'),$('face3')]){e.innerHTML=p?'':FACE;e.style.backgroundImage=p?`url(${p})`:''}}
 function boot(){const h=new URLSearchParams(location.search);let r=h.has('dad')?'dad':h.has('kid')?'kid':null,k=r&&h.get(r);
