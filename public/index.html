@@ -40,6 +40,15 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 #mefx[hidden],#boom[hidden],#funbox[hidden]{display:none}
 .checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}.checks li{padding:10px 12px 10px 42px;border-radius:12px;background:#f1edf9;position:relative}.checks li::before{content:'?';position:absolute;left:14px;font-weight:800}.checks li.yes{background:#dcf5e5}.checks li.yes::before{content:'✓';color:#0b7a3b}.checks li.no{background:#fde0e0}.checks li.no::before{content:'✕';color:#c01f1f}
 .step ol{margin:0;padding-left:22px;display:grid;gap:10px}#ringoff[hidden]{display:none}#set{justify-content:flex-start}
+#me,#mefx{z-index:2}#hang,#fun,#shut,#pics,#leave,#flip,#mebtn,#funbox,#rtime,#count{z-index:3}#cstat{z-index:1}
+/* these pieces are drawn into the recording itself, so don't show them twice */
+.busyrec:not(.direct) #boom{opacity:0}
+#mebtn{position:fixed;right:12px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 10px));width:76px;height:76px;min-height:0;padding:0;background:#7a3ff2;font-size:20px}.solo #mebtn{display:none}
+body.me-both:not(.solo) #them,body.me-both:not(.solo) #far{inset:0 0 50% 0;height:50%}
+body.me-both:not(.solo) #me,body.me-both:not(.solo) #mefx{inset:50% 0 0 0;width:100%;height:50%;aspect-ratio:auto;border:0;border-top:4px solid #fff;border-radius:0}
+body.me-both:not(.solo) #cstat{top:22%}
+@media(orientation:landscape){body.me-both:not(.solo) #them,body.me-both:not(.solo) #far{inset:0 50% 0 0;width:50%;height:100%}body.me-both:not(.solo) #me,body.me-both:not(.solo) #mefx{inset:0 0 0 50%;width:50%;height:100%;border-top:0;border-left:4px solid #fff}body.me-both:not(.solo) #cstat{top:45%;right:50%}}
+body.me-off:not(.solo) #me,body.me-off:not(.solo) #mefx{opacity:0;pointer-events:none}
 #boom{z-index:5;position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #fun{position:fixed;left:12px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 10px));width:76px;height:76px;min-height:0;padding:0;background:#ffd23f;color:#2b1b4d;font-size:20px}
 #funbox{position:fixed;left:0;right:0;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 108px);display:grid;gap:8px;text-align:center}
@@ -61,7 +70,7 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 #album{justify-content:flex-start}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;width:min(100%,1000px)}
 #grid button{border-radius:18px;padding:0;aspect-ratio:1;width:100%;height:auto;border:5px solid #fff;background:#fff center/cover}
 #photo1{background:#160d2b}#shot1{max-width:100%;max-height:calc(100dvh - 190px);border-radius:20px;border:6px solid #fff}
-.rec #pics,.rec #booms,.busyrec #flip,.busyrec #leave,.busyrec.direct #looks,.busyrec.direct #fun{display:none!important}
+.rec #pics,.busyrec #flip,.busyrec #leave,.busyrec.direct #looks,.busyrec.direct #booms,.busyrec.direct #fun{display:none!important}
 .rec #shut{background:#e23b3b;border-color:#fff;box-shadow:0 0 0 5px #e23b3b}.busyrec #shut{border-radius:26px}
 #rtime{position:fixed;top:max(18px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#e23b3b;color:#fff;border-radius:99px;padding:6px 20px;font-size:22px;font-variant-numeric:tabular-nums}#rtime:empty{display:none}
 .wavebtn{background:#ff5fa2}.recbtn{background:#0b7fc7}.vidbtn{background:#2b1b4d;position:relative}.vidbtn.new{background:#e23b3b;animation:wob 1.2s infinite}
@@ -87,7 +96,7 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 <li><b>Let it through Do Not Disturb,</b> if you use it. Add <span class="bname"></span> to the apps allowed to interrupt.</li></ol></div>
 <div class="step"><h2>Pair the iPad</h2><p>Point the iPad's camera at this code and open the link in Safari. Then tap Share, Add to Home Screen, and open it from the new icon.</p><div id="qr"></div><p>Keep this code private. Anyone who has it can use your call line.</p></div>
 <div class="step"><h2>Ringing on the iPad</h2><p>On the iPad, press and hold "Hold for grown-ups" and follow the steps there.</p></div>
-<p class="ver">Version 8</p>
+<p class="ver">Version 9</p>
 <button id="setback">Done</button></section>
 
 <section id="ringing" class="ring"><h1 id="rt"></h1><div class="face" id="face3"></div><button id="answer" class="big green">Answer</button><button id="decline" class="red">Can't talk now</button></section>
@@ -98,7 +107,7 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 
 <section id="msg"><h1 id="mt"></h1><p id="mp"></p><button id="mb" class="big">OK</button></section>
 
-<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><ul class="checks"></ul><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 8</p></section>
+<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><ul class="checks"></ul><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 9</p></section>
 
 <section id="album"><h1>My photos</h1><p id="anote"></p><div id="grid"></div><button id="aback">Back to camera</button></section>
 <section id="photo1"><img id="shot1" alt="Your photo"><div class="row"><button id="pback">Back</button><button id="psave" class="green">Save</button><button id="pdel" class="red">Delete</button></div></section>
@@ -107,7 +116,7 @@ code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#
 <section id="inbox"><h1>Videos</h1><button class="recbtn">🎥 Send a video</button><p id="inote"></p><div class="vids" id="got"></div><h2 id="senth" hidden>Sent by you</h2><div class="vids" id="sent"></div><button id="iback">Home</button></section>
 <section id="watch"><video id="wv" playsinline controls></video><p id="wnote" role="status"></p><div class="row"><button id="wback">Back</button><button id="wreply" class="green">Send one back</button><button id="wsave">Save</button><button id="wdel" class="red">Delete</button></div></section>
 
-<section id="call"><video id="them" autoplay playsinline></video><video id="me" autoplay playsinline muted></video><canvas id="far" hidden></canvas><div id="cstat">Connecting…</div><canvas id="mefx" hidden></canvas><div id="funbox" hidden><div id="fnote" role="status"></div><div class="strip" id="booms"></div><div class="strip" id="looks"></div></div><div id="rtime"></div><div id="count" aria-hidden="true"></div><button id="fun" aria-expanded="false">Fun</button><button id="leave" class="solo-only">Home</button><button id="flip" class="solo-only">Flip</button><button id="shut" class="solo-only" aria-label="Take a photo"></button><button id="pics" class="solo-only">Photos</button><button id="hang" class="big red">Hang up</button></section>
+<section id="call"><video id="them" autoplay playsinline></video><video id="me" autoplay playsinline muted></video><canvas id="far" hidden></canvas><div id="cstat">Connecting…</div><canvas id="mefx" hidden></canvas><div id="funbox" hidden><div id="fnote" role="status"></div><div class="strip" id="booms"></div><div class="strip" id="looks"></div></div><div id="rtime"></div><div id="count" aria-hidden="true"></div><button id="fun" aria-expanded="false">Fun</button><button id="mebtn">Me</button><button id="leave" class="solo-only">Home</button><button id="flip" class="solo-only">Flip</button><button id="shut" class="solo-only" aria-label="Take a photo"></button><button id="pics" class="solo-only">Photos</button><button id="hang" class="big red">Hang up</button></section>
 
 <canvas id="boom" hidden></canvas><div id="hello" role="status" hidden><b aria-hidden="true">👋</b><h1 id="hellot"></h1><button id="waveback" class="big">Wave back</button></div>
 <script src="/fx.js"></script><script>//---------------------------------------------------------------------
@@ -2475,9 +2484,14 @@ const BOOMS=[['hearts','Hearts','❤️'],['confetti','Confetti','🎉'],['ballo
 const strip=(id,l,f)=>$(id).append(...l.map(([k,t,i])=>{const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-label',t);b.dataset.k=k;b.onclick=()=>f(k);return b}));
 const videoSender=c=>c.pc&&!c.relay&&c.pc.getSenders().find(x=>x.track?.kind==='video');
 function pick(k){const c=cur||solo;if(!c?.stream)return;document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('sel',b.dataset.k===k));c.look=k;const cv=$('mefx');
- if(k&&!c.fx)c.fx=FX.start($('me'),cv,t=>$('fnote').textContent=t,c.solo?1100:640);
+ if((k||c.canvasrec)&&!c.fx)c.fx=FX.start($('me'),cv,t=>$('fnote').textContent=t,c.solo&&!c.rec?1100:640,c.rec?$('boom'):null);
  c.fx?.set(k||(c.canvasrec?'plain':null));cv.hidden=!k&&!c.canvasrec;
  if(!c.solo)try{if(k&&!c.fxt)c.fxt=cv.captureStream(24).getVideoTracks()[0];videoSender(c)?.replaceTrack(k?c.fxt:c.stream.getVideoTracks()[0]).catch(()=>{})}catch{if(k)viaServer(c,true)}}
+// How big you see yourself in a call: small in the corner, side by side, or hidden
+const VIEWS=['','me-both','me-off'],viewName={'':'small','me-both':'side by side','me-off':'hidden'};
+function meView(v,tell){if(!VIEWS.includes(v))v='';document.body.classList.remove('me-both','me-off');if(v)document.body.classList.add(v);$('mebtn').setAttribute('aria-label','Your own picture: '+viewName[v]);$('mebtn').style.opacity=v==='me-off'?.6:1;store.set('cd-me',v);meView.now=v;if(tell){clearTimeout(meView.t);const n=$('cstat');if(!n.textContent||n.dataset.me){n.dataset.me=1;n.textContent='Your picture: '+viewName[v];meView.t=setTimeout(()=>{if(n.dataset.me){n.textContent='';delete n.dataset.me}},1400)}}}
+const nextView=()=>meView(VIEWS[(VIEWS.indexOf(meView.now)+1)%3],true);
+$('mebtn').onclick=nextView;$('me').onclick=$('mefx').onclick=()=>{if(cur)meView(meView.now==='me-both'?'':'me-both',true)};meView(store.get('cd-me')||'');
 function funOff(c){c.fx?.stop();c.fxt?.stop();c.look='';FX.clear();const cv=$('mefx');cv.hidden=true;$('funbox').hidden=true;$('fun').setAttribute('aria-expanded','false');$('fnote').textContent='';document.querySelectorAll('#looks button').forEach(b=>b.classList.toggle('sel',!b.dataset.k))}
 let threw=0;
 strip('looks',LOOKS,pick);strip('booms',BOOMS,k=>{if(!cur&&!solo||Date.now()-threw<350)return;threw=Date.now();FX.boom($('boom'),k);if(cur)send({t:'sig',id:cur.id,d:{boom:k}})});
@@ -2489,7 +2503,7 @@ const eye=rear=>navigator.mediaDevices.getUserMedia({video:{facingMode:rear?'env
 function soloOff(){const c=solo;if(!c)return;solo=null;c.stoprec?.(true);funOff(c);$('rtime').textContent='';c.stream?.getTracks().forEach(t=>t.stop());$('me').srcObject=null;document.body.classList.remove('solo','rear','rec','busyrec','direct');$('count').textContent='';$('count').className=''}
 async function play(rear,rec){if(cur||inc)return;soloOff();quiet();audio();const c=solo={solo:true,rear,rec};let s;try{s=await(rec?navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:{facingMode:rear?'environment':'user',width:{ideal:640},height:{ideal:480}}}):eye(rear))}catch{if(solo===c){soloOff();denied()}return}
  if(solo!==c){s.getTracks().forEach(t=>t.stop());return}
- c.stream=s;document.body.classList.add('solo');document.body.classList.toggle('rec',!!rec);document.body.classList.toggle('rear',!!rear);show('call');mine(c);$('funbox').hidden=false;$('fun').setAttribute('aria-expanded','true');thumb()}
+ c.stream=s;document.body.classList.add('solo');document.body.classList.toggle('rec',!!rec);document.body.classList.toggle('rear',!!rear);show('call');mine(c);if(rec&&store.get('cd-direct')!=='1'&&$('mefx').captureStream){c.canvasrec=true;pick('');$('fnote').textContent='Pick something funny, then press the red button!'}$('funbox').hidden=false;$('fun').setAttribute('aria-expanded','true');thumb()}
 const db=()=>new Promise((ok,no)=>{const q=indexedDB.open('call-daddy',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const photos=async(mode,f)=>{const d=await db();try{return await new Promise((ok,no)=>{const t=d.transaction('photos',mode),q=f(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
 const thumb=async()=>{const l=await photos('readonly',o=>o.getAll()).catch(()=>[]),p=l[l.length-1];$('pics').style.backgroundImage=p?`url(${p.src})`:'';$('pics').textContent=p?'':'Photos';$('pics').setAttribute('aria-label','Photos')};
@@ -2515,16 +2529,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&solo){solo
 
 // Video messages: record, look at it, then send. Waves are a quick hello.
 const MAXREC=30,kinds=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'];
-function tiny(){const fx=solo.look&&$('mefx').width>300,v=fx?$('mefx'):$('me'),w=fx?v.width:v.videoWidth,h=fx?v.height:v.videoHeight,q=Math.min(w,h),o=document.createElement('canvas');o.width=o.height=200;o.getContext('2d').drawImage(v,(w-q)/2,(h-q)/2,q,q,0,0,200,200);return o.toDataURL('image/jpeg',.55)}
-function record(c){if(!window.MediaRecorder){soloOff();message("Can't record here",'This browser is too old to record video.');return}
+function tiny(){const fx=(solo.look||solo.canvasrec)&&$('mefx').width>300,v=fx?$('mefx'):$('me'),w=fx?v.width:v.videoWidth,h=fx?v.height:v.videoHeight,q=Math.min(w,h),o=document.createElement('canvas');o.width=o.height=200;o.getContext('2d').drawImage(v,(w-q)/2,(h-q)/2,q,q,0,0,200,200);return o.toDataURL('image/jpeg',.55)}
+function record(c){if(c.canvasrec&&$('mefx').width===300&&$('mefx').height===150&&(c.tries=(c.tries||0)+1)<20){c.busy=true;setTimeout(()=>{if(solo===c){c.busy=false;record(c)}},100);return}if(!window.MediaRecorder){soloOff();message("Can't record here",'This browser is too old to record video.');return}
  const mic=c.stream.getAudioTracks(),cam=c.stream.getVideoTracks(),type=kinds.find(k=>MediaRecorder.isTypeSupported(k));let track=cam;
- if(c.look)try{track=$('mefx').captureStream(24).getVideoTracks();c.canvasrec=true}catch{track=cam}
+ if(c.canvasrec)try{c.fx.lock(true);track=$('mefx').captureStream(24).getVideoTracks()}catch{track=cam;c.canvasrec=false}
  let mr;try{mr=new MediaRecorder(new MediaStream([...track,...mic]),{...(type?{mimeType:type}:{}),videoBitsPerSecond:1e6,audioBitsPerSecond:64000})}catch{soloOff();message("Can't record here",'Please try again.');return}
  const parts=[],t0=Date.now();let thumb='',drop=false;document.body.classList.add('busyrec');document.body.classList.toggle('direct',!c.canvasrec);$('shut').setAttribute('aria-label','Stop recording');
  const clock=()=>{const n=Math.floor((Date.now()-t0)/1000);$('rtime').textContent=n+' / '+MAXREC;if(!thumb&&n>=1)thumb=tiny();if(n>=MAXREC)c.stoprec?.()},tm=setInterval(clock,250);clock();
  mr.ondataavailable=e=>e.data.size&&parts.push(e.data);
  mr.onstop=()=>{if(drop)return;const kind=/mp4/.test(mr.mimeType||type||parts[0]?.type)?'video/mp4':'video/webm',blob=new Blob(parts,{type:kind});soloOff();if(blob.size<2000){message("That didn't record",'Please try again.');return}if(blob.size>40<<20){message('That video is too big to send','Try a shorter one.');return}
-  draft={blob,kind,thumb,id:rnd(),url:URL.createObjectURL(blob)};$('draftv').src=draft.url;$('svnote').textContent='Watch it, then tap Send.';$('svgo').disabled=false;if(!cur&&!inc)show('sendv')};
+  draft={blob,kind,thumb,id:rnd(),url:URL.createObjectURL(blob)};$('draftv').src=draft.url;const usedFx=c.canvasrec,mineD=draft;$('draftv').onloadedmetadata=()=>{if(usedFx&&draft===mineD&&!$('draftv').videoWidth){store.set('cd-direct','1');noDraft();message('The picture went missing',"This device can't record effects. Try again and it'll record without them.")}};$('svnote').textContent='Watch it, then tap Send.';$('svgo').disabled=false;if(!cur&&!inc)show('sendv')};
  mr.onerror=()=>{if(solo===c){soloOff();message("That didn't record",'Please try again.')}};
  c.stoprec=x=>{clearInterval(tm);c.stoprec=null;drop=!!x;if(!x&&!thumb)try{thumb=tiny()}catch{}$('shut').setAttribute('aria-label','Take a photo');if(mr.state!=='inactive')mr.stop()};
  mr.start(1000)}

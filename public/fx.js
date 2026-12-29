@@ -40,8 +40,8 @@ window.FX = (() => {
   const load = () => finder ||= (async () => { await script('/face/face-api.js'); const f = window.faceapi; try { await f.tf.setBackend('webgl'); } catch { await f.tf.setBackend('cpu'); } await f.tf.ready(); await f.nets.tinyFaceDetector.loadFromUri('/face'); await f.nets.faceLandmark68TinyNet.loadFromUri('/face'); return f; })().catch(e => { finder = null; throw e; });
   const mid = p => ({ x: p.reduce((a, b) => a + b.x, 0) / p.length, y: p.reduce((a, b) => a + b.y, 0) / p.length });
 
-  function start(video, canvas, note, size = 640) {
-    const g = canvas.getContext('2d'), tmp = document.createElement('canvas'), small = document.createElement('canvas'); let name = null, on = true, face = null, seen = 0, looking = false, last = 0;
+  function start(video, canvas, note, size = 640, over = null) {
+    const g = canvas.getContext('2d'), tmp = document.createElement('canvas'), small = document.createElement('canvas'); let name = null, on = true, face = null, seen = 0, looking = false, locked = false, last = 0;
     async function look() {
       if (looking) return; looking = true;
       try {
@@ -60,14 +60,16 @@ window.FX = (() => {
     }
     function draw(now) {
       if (!on) return; requestAnimationFrame(draw); if (now - last < 38 || !name || !video.videoWidth) return; last = now;
-      const k = Math.min(1, size / Math.max(video.videoWidth, video.videoHeight)), w = Math.round(video.videoWidth * k), h = Math.round(video.videoHeight * k), t = now / 1000;
+      // While recording the picture must keep one size, even if the device is turned.
+      const k = Math.min(1, size / Math.max(video.videoWidth, video.videoHeight)), w = locked ? canvas.width : Math.round(video.videoWidth * k), h = locked ? canvas.height : Math.round(video.videoHeight * k), t = now / 1000;
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       g.drawImage(video, 0, 0, w, h);
       if (LOOKS[name]) LOOKS[name](g, w, h, t, video, tmp);
       else if (face) { const lx = face.l.x * w, ly = face.l.y * h, rx = face.r.x * w, ry = face.r.y * h, d = Math.hypot(rx - lx, ry - ly), a = Math.atan2(ry - ly, rx - lx), cx = (lx + rx) / 2, cy = (ly + ry) / 2, s = d / 100, nx = face.n.x * w - cx, ny = face.n.y * h - cy; g.save(); g.translate(cx, cy); g.rotate(a); g.scale(s, s); HATS[name](g, { x: (nx * Math.cos(a) + ny * Math.sin(a)) / s, y: (-nx * Math.sin(a) + ny * Math.cos(a)) / s }, t); g.restore(); }
+      if (over && !over.hidden) { const z = Math.max(over.width / w, over.height / h), a = over.width / z, b = over.height / z; g.drawImage(over, (w - a) / 2, (h - b) / 2, a, b); }
     }
     requestAnimationFrame(draw);
-    return { set(n) { name = n; note(''); if (HATS[n]) look(); }, stop() { on = false; note(''); } };
+    return { lock(x) { locked = x; }, set(n) { name = n; note(''); if (HATS[n]) look(); }, stop() { on = false; note(''); } };
   }
 
   // Hearts, confetti and so on, shown over the whole screen on both devices.
