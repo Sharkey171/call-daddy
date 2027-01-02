@@ -31,7 +31,7 @@ button:focus-visible,.btn:focus-visible{outline:4px solid #fff;outline-offset:3p
 #qr{justify-self:center;width:220px;height:220px}#qr svg{width:100%;height:100%}
 code{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;background:#f1edf9;padding:8px;border-radius:8px}
 #dad,#adult{justify-content:flex-start}
-#ringing .face{width:min(50vw,40vh);height:min(50vw,40vh)}body.isdad #face2,body.isdad #face3{display:none}
+#ringing .face{width:min(50vw,40vh);height:min(50vw,40vh)}
 #call{padding:0;background:#160d2b}
 #them,#far{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#160d2b}
 #me{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));width:24vmin;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:4px solid #fff;transform:scaleX(-1);background:#444}
@@ -82,13 +82,41 @@ body.me-off:not(.solo) #me,body.me-off:not(.solo) #mefx{opacity:0;pointer-events
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #hang{white-space:nowrap;position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
 #cstat{position:fixed;top:45%;left:0;right:0;text-align:center;color:#fff;font-size:26px}
+.wavebtn,.recbtn,.vidbtn,.playbtn{gap:8px}.wavebtn::before{content:'👋'}.recbtn::before{content:'🎥'}.vidbtn::before{content:'🎬'}.playbtn::before{content:'📸'}
+#kmiss{background:#e23b3b;font-size:24px;min-height:72px;animation:wob 1.2s infinite}#kmiss[hidden]{display:none}
+/* Daddy's phone: its own dark design */
+.isdad{background:#15102b;color:#f6f2ff;color-scheme:dark}
+.isdad section{gap:16px;padding-inline:16px}.isdad h1{font-size:30px}
+.isdad .step,.isdad .recent{background:#241b47;color:#f6f2ff;border-radius:24px}.isdad .step h2{font-size:19px}.isdad .step p,.isdad .step li{color:#d8cff2}
+.isdad .checks li{background:#33285f;color:#f6f2ff}.isdad .checks li.yes{background:#12402b}.isdad .checks li.yes::before{content:'✓';color:#6fe3a1}.isdad .checks li.no{background:#5a1a2b}.isdad .checks li.no::before{color:#ff9fae}
+.isdad .step button,.isdad #setback,.isdad #iback,.isdad #aback,.isdad #mb{background:#4b3a8c}.isdad .step button.ringon{background:#13a452}
+.isdad .step input:not([type=file]){font:inherit;font-size:18px;width:100%;min-height:52px;padding:10px 16px;border-radius:16px;border:2px solid #6a58ad;background:#15102b;color:#fff;user-select:text;-webkit-user-select:text}
+.isdad .face{border-width:6px;box-shadow:0 0 0 6px #ffd23f55}
+#dad{padding-top:max(12px,env(safe-area-inset-top))}#dad>*{width:min(100%,520px)}
+.bar{display:flex;align-items:center;justify-content:space-between}.bar b{font-size:20px}#openset{min-height:48px;width:48px;padding:0;font-size:22px;background:#241b47}
+.hero{background:#ffd23f;color:#2b1b4d;border-radius:32px;padding:20px 18px 18px;display:grid;justify-items:center;gap:6px}.hero .face{width:128px;height:128px;box-shadow:none;margin-bottom:4px}.hero .face{display:block}#dpick2{position:relative;background:none;padding:0;min-height:0;border-radius:50%}.cam{position:absolute;right:0;bottom:4px;width:42px;height:42px;border-radius:50%;background:#2b1b4d;display:grid;place-items:center;font-size:20px;border:3px solid #ffd23f}
+.hero p{font-size:15px;min-height:22px}
+.hero h1{overflow-wrap:anywhere}.isdad #callkid{width:100%;min-height:72px;font-size:26px;margin-top:8px;gap:12px;padding:10px;white-space:nowrap}
+#dad .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#dad .row button{flex-direction:column;gap:4px;padding:12px 2px;min-height:96px;border-radius:22px;font-size:14px;line-height:1.15;background:#241b47}#dad .row button::before{font-size:32px;line-height:1.2}#dad .row .vidbtn.new{background:#e23b3b}
+#ringoff{font-size:17px}
+.recent{padding:16px 8px 8px 16px;text-align:left}.recent h2{margin:0 0 4px;font-size:19px;display:flex;gap:10px;align-items:center}#mcount{background:#e23b3b;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px}#mcount:empty{display:none}
+#calls{list-style:none;margin:0;padding:0}#calls li{display:flex;align-items:center;gap:12px;min-height:62px;border-top:1px solid #3a2e68}#calls li:first-child{border:0}#calls .dir{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#33285f;font-size:19px}#calls div{flex:1;min-width:0;line-height:1.25;font-size:17px}#calls small{display:block;font-size:14px;font-weight:500;color:#b9aee0}#calls .miss div{color:#ff9fae}#calls .miss .dir{background:#5a1a2b;color:#ff9fae}#calls .new .dir{background:#e23b3b;color:#fff}#calls button{flex:none;min-height:46px;width:46px;padding:0;background:#13a452;font-size:20px;margin-right:6px}
+.cempty{padding:8px 8px 12px 0;color:#b9aee0;font-weight:500;font-size:16px}#morecalls{background:none;color:#cdbfff;width:100%;min-height:48px}#morecalls[hidden]{display:none}
+.isdad.isdad #face2,.isdad.isdad #face3{display:block}.isdad #ringing,.isdad #calling{justify-content:space-evenly}.isdad #ringing h1,.isdad #calling h1{font-size:36px}.isdad #answer,.isdad #cancel{width:min(100%,420px);min-height:88px;font-size:30px}.isdad #decline{width:min(100%,420px)}
+.isdad #msg .big{font-size:24px;min-height:68px}.isdad #svgo{font-size:24px;min-height:64px}
+.isdad .vids{grid-template-columns:repeat(2,minmax(0,1fr))}.isdad .vids button{border-width:3px}
+@media(max-width:600px){#call #hang{min-height:76px;font-size:25px}#them,#far{background:#15102b}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <section id="setup"><h1>Set up Call Daddy</h1><p>Open this page on Daddy's phone first and tap the button. You'll pair the iPad in the next step.</p><button id="isdad">This is Daddy's phone</button></section>
 
-<section id="dad"><h1>Daddy's phone</h1><button id="callkid" class="big green">Call the iPad</button><div class="row"><button class="wavebtn">👋 Wave</button><button class="recbtn">🎥 Send a video</button><button class="vidbtn">Videos</button><button class="playbtn">Play camera</button></div>
-<button id="ringoff" class="red" hidden>Ringing is off. Tap to fix it.</button><button id="openset">⚙️ Settings</button></section>
+<section id="dad"><div class="bar"><b>Call Daddy</b><button id="openset" aria-label="Settings">⚙️</button></div>
+<div class="hero"><button id="dpick2" aria-label="Choose a photo"><span class="face" id="dface"></span><span class="cam" aria-hidden="true">📷</span></button><h1 id="dname"></h1><p id="dsub"></p><button id="callkid" class="big green">📞 Call</button></div>
+<button id="ringoff" class="red" hidden>Ringing is off. Tap to fix it.</button><div class="row"><button class="wavebtn">Wave</button><button class="recbtn">Send a video</button><button class="vidbtn">Videos</button><button class="playbtn">Play camera</button></div>
+<div class="recent"><h2>Recent calls <span id="mcount"></span></h2><ul id="calls"></ul><button id="morecalls" hidden>Show all</button></div>
+</section>
 <section id="set"><h1>Settings</h1>
+<div class="step"><h2>Who you're calling</h2><p>The name and photo stay on this phone.</p><input id="kname" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Name, such as your child's" aria-label="Name"><button id="dpick">Choose a photo</button><input type="file" id="dphoto" accept="image/*" hidden><p id="dstat" role="status"></p></div>
 <div class="step"><h2>Ring me anywhere</h2><p>Do this once and calls reach you in any app, or with the phone locked in your pocket.</p><ul class="checks"></ul><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div>
 <div class="step"><h2>Make it loud and reliable</h2><p>These are in your phone's own Settings app. You're using <b class="bname"></b>, so look for that name.</p><ol>
 <li><b>Stop the phone putting it to sleep.</b> Apps &gt; <span class="bname"></span> &gt; Battery &gt; Unrestricted.</li>
@@ -96,24 +124,24 @@ body.me-off:not(.solo) #me,body.me-off:not(.solo) #mefx{opacity:0;pointer-events
 <li><b>Let it through Do Not Disturb,</b> if you use it. Add <span class="bname"></span> to the apps allowed to interrupt.</li></ol></div>
 <div class="step"><h2>Pair the iPad</h2><p>Point the iPad's camera at this code and open the link in Safari. Then tap Share, Add to Home Screen, and open it from the new icon.</p><div id="qr"></div><p>Keep this code private. Anyone who has it can use your call line.</p></div>
 <div class="step"><h2>Ringing on the iPad</h2><p>On the iPad, press and hold "Hold for grown-ups" and follow the steps there.</p></div>
-<p class="ver">Version 9</p>
+<p class="ver">Version 10</p>
 <button id="setback">Done</button></section>
 
 <section id="ringing" class="ring"><h1 id="rt"></h1><div class="face" id="face3"></div><button id="answer" class="big green">Answer</button><button id="decline" class="red">Can't talk now</button></section>
 
-<section id="kid"><button id="gear">Hold for grown-ups</button><h1>Call Daddy</h1><button class="face" id="go" aria-label="Call Daddy"></button><p>Tap the picture!</p><div class="row"><button class="wavebtn">👋 Wave</button><button class="recbtn">🎥 Send a video</button><button class="vidbtn">Videos</button><button class="playbtn">Play camera</button></div></section>
+<section id="kid"><button id="gear">Hold for grown-ups</button><h1>Call Daddy</h1><button class="face" id="go" aria-label="Call Daddy"></button><p>Tap the picture!</p><button id="kmiss" hidden>Daddy called you! Tap to call back</button><div class="row"><button class="wavebtn">Wave</button><button class="recbtn">Send a video</button><button class="vidbtn">Videos</button><button class="playbtn">Play camera</button></div></section>
 
 <section id="calling" class="ring"><h1 id="ct"></h1><div class="face" id="face2"></div><button id="cancel" class="big red">Stop</button></section>
 
 <section id="msg"><h1 id="mt"></h1><p id="mp"></p><button id="mb" class="big">OK</button></section>
 
-<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><ul class="checks"></ul><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 9</p></section>
+<section id="adult"><h1>For grown-ups</h1><div class="step" id="addhome"><h2>First, add this to the Home Screen</h2><p>In Safari tap Share, then Add to Home Screen. Open Call Daddy from the new icon and come back here. The iPad only allows ringing from there.</p></div><div class="step"><h2>1. Turn on ringing</h2><p>Tap this and choose Allow.</p><ul class="checks"></ul><button class="ringon">Turn on ringing</button><p class="rstat" role="status"></p><button class="testring">Send a test ring</button><p class="tstat" role="status"></p></div><div class="step"><h2>2. Camera and picture</h2><p>The photo stays on this iPad and isn't uploaded.</p><input type="file" id="photo" accept="image/*"><button id="perm">Allow camera and microphone</button><p id="pstat" role="status"></p></div><button id="back">Done</button><p class="ver">Version 10</p></section>
 
 <section id="album"><h1>My photos</h1><p id="anote"></p><div id="grid"></div><button id="aback">Back to camera</button></section>
 <section id="photo1"><img id="shot1" alt="Your photo"><div class="row"><button id="pback">Back</button><button id="psave" class="green">Save</button><button id="pdel" class="red">Delete</button></div></section>
 
 <section id="sendv"><video id="draftv" playsinline controls></video><p id="svnote" role="status"></p><div class="row"><button id="svgo" class="big green">Send</button><button id="svagain">Try again</button><button id="svbin" class="red">Bin it</button></div></section>
-<section id="inbox"><h1>Videos</h1><button class="recbtn">🎥 Send a video</button><p id="inote"></p><div class="vids" id="got"></div><h2 id="senth" hidden>Sent by you</h2><div class="vids" id="sent"></div><button id="iback">Home</button></section>
+<section id="inbox"><h1>Videos</h1><button class="recbtn">Send a video</button><p id="inote"></p><div class="vids" id="got"></div><h2 id="senth" hidden>Sent by you</h2><div class="vids" id="sent"></div><button id="iback">Home</button></section>
 <section id="watch"><video id="wv" playsinline controls></video><p id="wnote" role="status"></p><div class="row"><button id="wback">Back</button><button id="wreply" class="green">Send one back</button><button id="wsave">Save</button><button id="wdel" class="red">Delete</button></div></section>
 
 <section id="call"><video id="them" autoplay playsinline></video><video id="me" autoplay playsinline muted></video><canvas id="far" hidden></canvas><div id="cstat">Connecting…</div><canvas id="mefx" hidden></canvas><div id="funbox" hidden><div id="fnote" role="status"></div><div class="strip" id="booms"></div><div class="strip" id="looks"></div></div><div id="rtime"></div><div id="count" aria-hidden="true"></div><button id="fun" aria-expanded="false">Fun</button><button id="mebtn">Me</button><button id="leave" class="solo-only">Home</button><button id="flip" class="solo-only">Flip</button><button id="shut" class="solo-only" aria-label="Take a photo"></button><button id="pics" class="solo-only">Photos</button><button id="hang" class="big red">Hang up</button></section>
@@ -2424,7 +2452,7 @@ const rnd=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(
 const FACE='<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#5ec8f2"/><path d="M25 200c0-45 33-60 75-60s75 15 75 60" fill="#e23b3b"/><rect x="84" y="120" width="32" height="34" rx="14" fill="#eeb48c"/><ellipse cx="100" cy="90" rx="44" ry="50" fill="#f7c59f"/><path d="M54 84c-4-46 26-58 48-58s50 14 44 58c-8-18-18-26-46-26s-38 8-46 26z" fill="#4a2c1a"/><circle cx="83" cy="90" r="6" fill="#2b1b4d"/><circle cx="117" cy="90" r="6" fill="#2b1b4d"/><path d="M78 108q22 24 44 0z" fill="#fff" stroke="#2b1b4d" stroke-width="4" stroke-linejoin="round"/></svg>';
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
 let role,key,cur=null,inc=null,ws=null,retry=500,ac=null,toneT=null,wake=null;
-const isKid=()=>role==='kid',them=()=>isKid()?'Daddy':'The iPad';
+const isKid=()=>role==='kid',them=()=>isKid()?'Daddy':store.get('cd-name')||'The iPad';
 const show=id=>document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
 const home=()=>show(draft?'sendv':role||'setup');let draft=null;
 const api=p=>`/api/${p}?k=${key}&r=${role}`;
@@ -2442,11 +2470,11 @@ function connect(){if(!key||ws&&ws.readyState<2)return;const w=ws=new WebSocket(
  w.onmessage=e=>{if(w!==ws)return;typeof e.data==='string'?onmsg(JSON.parse(e.data)):cur?.relay?.take(e.data)};
  w.onclose=()=>{if(w!==ws)return;ws=null;if(inc){inc=null;tone(false);home()}if(cur&&(cur.relay||cur.out&&cur.sent&&!cur.pc))fail(cur);setTimeout(connect,retry=Math.min(retry*2,15000))}}
 let beat=0;setInterval(()=>{if(ws?.readyState===1){if(beat>1){beat=0;ws.close();return}beat++;send({t:'ping'})}},20000);
-function onmsg(m){beat=0;const c=cur;if(m.t==='wave'){hello();return}if(m.t==='got'){checks();return}if(m.t==='inbox'){badge(m.n);return}
+function onmsg(m){beat=0;const c=cur;if(m.t==='wave'){hello();return}if(m.t==='got'){checks();return}if(m.t==='inbox'){badge(m.n);return}if(m.t==='calls'){missed(m.n);return}
  if(m.t==='ring'){if(c){if(c.out&&!c.pc&&(m.cross||!c.sent)){const s=c.stream;c.stream=null;finish();inc=m.id;answer(s)}return}incoming(m.id)}
  if(m.t==='taken'){if(inc===m.id){clearInc();home()}else if(c?.id===m.id&&c.out)talk(c)}
  if(m.t==='sig'&&c?.id===m.id&&c.pc)signal(c,m.d).catch(()=>{});
- if(m.t==='end'){if(inc===m.id){clearInc();message('Missed call',them()+' has stopped ringing.')}
+ if(m.t==='end'){if(inc===m.id){clearInc();message('Missed call',them()+' has stopped ringing.'+(isKid()?'':' You can call back from the list.'))}
   else if(c?.id===m.id){const was=c.pc;finish();if(was)message('Call finished',isKid()?'Bye bye!':'');
    else if(m.why==='busy')isKid()?message('Daddy is busy','He knows you called!'):message('Not right now','The iPad said no to the call.');
    else message(isKid()?"Daddy can't answer yet":'No answer','Try again in a little while.')}}}
@@ -2455,7 +2483,7 @@ function fail(c){if(cur!==c)return;send({t:'end',id:c.id});finish();message("Cou
 
 // Calling
 const ring=c=>{c.sent=send({t:'call',id:c.id})};
-async function place(){if(cur||inc)return;soloOff();quiet();audio();$('ct').textContent='Calling '+(isKid()?'Daddy':'the iPad')+'…';const c=cur={out:true,id:rnd(),timers:[]};show('calling');tone(true);
+async function place(){if(cur||inc)return;soloOff();quiet();audio();sawCalls();$('ct').textContent='Calling '+(isKid()?'Daddy':store.get('cd-name')||'the iPad')+'…';const c=cur={out:true,id:rnd(),timers:[]};show('calling');tone(true);
  let s;try{s=await media()}catch{if(cur===c){finish();denied()}return}
  if(cur!==c){s.getTracks().forEach(t=>t.stop());return}
  c.stream=s;connect();ring(c);c.timers.push(setTimeout(()=>{if(!c.sent)fail(c)},10000))}
@@ -2547,7 +2575,7 @@ const quiet=()=>{$('draftv').pause();$('wv').pause()};
 $('svgo').onclick=()=>{const d=draft;if(!d)return;quiet();$('svgo').disabled=true;const x=new XMLHttpRequest();x.open('POST',api('msg')+'&id='+d.id);x.setRequestHeader('content-type',d.kind);if(d.thumb)x.setRequestHeader('x-thumb',d.thumb);
  x.upload.onprogress=e=>{if(draft===d&&e.lengthComputable)$('svnote').textContent='Sending… '+Math.round(e.loaded/e.total*100)+'%'};
  const bad=t=>{if(draft===d){$('svnote').textContent=t;$('svgo').disabled=false}};x.onerror=()=>bad("It didn't send. Check the Wi-Fi and tap Send again.");
- x.onload=()=>{if(x.status!==200){let e;try{e=JSON.parse(x.responseText).error}catch{}bad("It didn't send. "+(e||'Tap Send again.'));return}if(draft===d)noDraft();if(!cur&&!inc)message('Sent!',(isKid()?'Daddy':'The iPad')+' will get an alert.');FX.boom($('boom'),'stars')};
+ x.onload=()=>{if(x.status!==200){let e;try{e=JSON.parse(x.responseText).error}catch{}bad("It didn't send. "+(e||'Tap Send again.'));return}if(draft===d)noDraft();if(!cur&&!inc)message('Sent!',them()+' will get an alert.');FX.boom($('boom'),'stars')};
  $('svnote').textContent='Sending…';x.send(d.blob)};
 $('svagain').onclick=()=>{noDraft();play(false,true)};$('svbin').onclick=()=>{noDraft();home()};
 each('recbtn',b=>b.onclick=()=>play(false,true));
@@ -2567,8 +2595,8 @@ $('wdel').onclick=async()=>{if($('wdel').textContent==='Delete'){$('wdel').textC
 $('wsave').onclick=()=>{const a=document.createElement('a');a.href=api('msg')+'&id='+open2.id;a.download='video-'+open2.at+(open2.type==='video/mp4'?'.mp4':'.webm');a.click()};
 // Waves
 let helloT=null,waved=0;
-function hello(){const h=$('hello');$('hellot').textContent=(isKid()?'Daddy':'The iPad')+' says hi!';h.classList.toggle('small',!!(cur||inc||solo||draft));h.hidden=false;tick(660);setTimeout(()=>tick(880),180);navigator.vibrate?.([150,80,150]);clearTimeout(helloT);helloT=setTimeout(()=>h.hidden=true,h.classList.contains('small')?3500:9000)}
-async function wave(){if(Date.now()-waved<1500)return;waved=Date.now();audio();let ok=true;try{await post2('wave')}catch{ok=false}each('wavebtn',b=>b.textContent=ok?'👋 Sent!':"Didn't send");FX.boom($('boom'),'waves');setTimeout(()=>each('wavebtn',b=>b.textContent='👋 Wave'),2200)}
+function hello(){const h=$('hello');$('hellot').textContent=them()+' says hi!';h.classList.toggle('small',!!(cur||inc||solo||draft));h.hidden=false;tick(660);setTimeout(()=>tick(880),180);navigator.vibrate?.([150,80,150]);clearTimeout(helloT);helloT=setTimeout(()=>h.hidden=true,h.classList.contains('small')?3500:9000)}
+async function wave(){if(Date.now()-waved<1500)return;waved=Date.now();audio();let ok=true;try{await post2('wave')}catch{ok=false}each('wavebtn',b=>b.textContent=ok?'Sent!':"Didn't send");FX.boom($('boom'),'waves');setTimeout(()=>each('wavebtn',b=>b.textContent='Wave'),2200)}
 each('wavebtn',b=>b.onclick=wave);$('waveback').onclick=()=>{$('hello').hidden=true;waved=0;wave()};$('hello').onclick=e=>{if(e.target.id!=='waveback')$('hello').hidden=true};
 
 // Backup route: small pictures and sound through the ringing service, for when the devices can't reach each other.
@@ -2613,12 +2641,32 @@ async function checks(){if(!key)return;const ok=can(),perm=ok?Notification.permi
  if(on&&st.sent)rows.push(!st.sent.ok?['no','The last alert was refused. Tap Turn on ringing again.']:st.got>=st.sent.at-3000?['yes','Last alert reached the browser at '+stamp(st.got)]:Date.now()-st.sent.at<8000?['','Alert sent, waiting for it to arrive…']:['no','The alert sent at '+stamp(st.sent.at)+" hasn't arrived. "+(isKid()?'Check Focus mode and notifications.':'Do step 1 below, then test again.')]);
  each('checks',u=>u.replaceChildren(...rows.map(([c,t])=>{const l=document.createElement('li');l.className=c;l.textContent=t;return l})));if(st||perm!=='granted')$('ringoff').hidden=on&&!lost}
 const openSet=()=>{show('set');scrollTo(0,0);checks()};$('openset').onclick=$('ringoff').onclick=openSet;$('setback').onclick=()=>{home();scrollTo(0,0)};
-function face(){const p=store.get('cd-photo');for(const e of[$('go'),$('face2'),$('face3')]){e.innerHTML=p?'':FACE;e.style.backgroundImage=p?`url(${p})`:''}}
+// Call history
+const KID='<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#5ec8f2"/><path d="M35 200c0-40 28-54 65-54s65 14 65 54" fill="#ff5fa2"/><circle cx="40" cy="84" r="25" fill="#7a4522"/><circle cx="160" cy="84" r="25" fill="#7a4522"/><circle cx="58" cy="72" r="8" fill="#ffd23f"/><circle cx="142" cy="72" r="8" fill="#ffd23f"/><ellipse cx="100" cy="98" rx="47" ry="49" fill="#f7c59f"/><path d="M52 94c-6-44 22-58 48-58s54 14 48 58c-10-22-28-30-48-30s-38 8-48 30z" fill="#7a4522"/><circle cx="82" cy="100" r="7" fill="#2b1b4d"/><circle cx="118" cy="100" r="7" fill="#2b1b4d"/><circle cx="70" cy="116" r="8" fill="#ff8fa3" opacity=".55"/><circle cx="130" cy="116" r="8" fill="#ff8fa3" opacity=".55"/><path d="M82 118q18 20 36 0z" fill="#fff" stroke="#2b1b4d" stroke-width="4" stroke-linejoin="round"/></svg>';
+let allCalls=false,sawT=null;
+const spell=ms=>{const s=Math.max(1,Math.round(ms/1000)),m=Math.floor(s/60);return m?m+' min'+(s%60?' '+s%60+' sec':''):s+' sec'};
+const sawCalls=()=>{$('kmiss').hidden=true;$('mcount').textContent='';if(key)post2('callseen').catch(()=>{})};
+function missed(n){if(isKid()){$('kmiss').hidden=!n;return}$('mcount').textContent=n?n+' missed':'';calls()}
+async function calls(){let d;try{d=await(await fetch(api('calls'))).json()}catch{return}
+ const rows=[];for(const c of d.calls.slice().reverse()){const out=c.from===role,p=rows[rows.length-1],kind=out?'out':c.state;if(p&&p.kind==='missed'&&kind==='missed'&&new Date(p.c.at).toDateString()===new Date(c.at).toDateString()){p.n++;continue}rows.push({c,kind,out,n:1,fresh:kind==='missed'&&c.at>d.seen})}
+ const last=d.calls.filter(c=>c.state==='answered').pop();$('dsub').textContent=last?'Last talked '+when(last.at).replace(/^Today/,'today at'):'';
+ $('morecalls').hidden=rows.length<=4;$('morecalls').textContent=allCalls?'Show fewer':'Show all';
+ if(!rows.length){const l=document.createElement('li');l.className='cempty';l.textContent='No calls yet. Missed calls will show up here.';$('calls').replaceChildren(l);return}
+ $('calls').replaceChildren(...(allCalls?rows:rows.slice(0,4)).map(({c,kind,out,n,fresh})=>{const l=document.createElement('li'),i=document.createElement('span'),t=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');if(kind==='missed')l.className='miss'+(fresh?' new':'');
+  i.className='dir';i.textContent=out?'↗':'↙';i.setAttribute('aria-hidden','true');t.textContent=out?'You called':kind==='missed'?'Missed call'+(n>1?' ('+n+')':''):kind==='declined'?'You said not now':'Called you';
+  s.textContent=when(c.at)+(c.state==='answered'?(c.end?' · '+spell(c.end-c.at):''):out?(c.state==='declined'?' · Not now':' · No answer'):'');t.append(s);b.textContent='📞';b.setAttribute('aria-label','Call back');b.onclick=place;l.append(i,t,b);return l}));
+ clearTimeout(sawT);if(rows.some(x=>x.fresh))sawT=setTimeout(()=>{if(!document.hidden&&$('dad').classList.contains('on'))post2('callseen').catch(()=>{})},4000)}
+$('morecalls').onclick=()=>{allCalls=!allCalls;calls()};$('kmiss').onclick=()=>place();
+// The name and photo of who you're calling, kept on this phone only
+function kidName(){const n=store.get('cd-name')||'';$('dname').textContent=n||'The iPad';$('callkid').textContent='📞 Call '+(n||'the iPad');if($('kname')!==document.activeElement)$('kname').value=n;window.caches?.open('cd').then(c=>n?c.put('/name',new Response(n)):c.delete('/name')).catch(()=>{})}
+$('kname').oninput=()=>{store.set('cd-name',$('kname').value.trim());kidName();$('dstat').textContent='Saved.'};
+$('dpick').onclick=$('dpick2').onclick=()=>$('dphoto').click();
+function face(){const p=store.get('cd-photo');for(const e of[$('go'),$('face2'),$('face3'),$('dface')]){e.innerHTML=p?'':isKid()?FACE:KID;e.style.backgroundImage=p?`url(${p})`:''}}
 function boot(){const h=new URLSearchParams(location.search);let r=h.has('dad')?'dad':h.has('kid')?'kid':null,k=r&&h.get(r);
  if(!r){[r,k]=(store.get('cd-pair')||'').split(':');if(/^[0-9a-f]{32}$/.test(k||'')){location.replace('/?'+r+'='+k);return}}
  if(!/^[0-9a-f]{32}$/.test(k||'')){show('setup');return}
  role=r;key=k;store.set('cd-pair',r+':'+k);document.body.classList.toggle('isdad',r==='dad');
- if(r==='kid'){face();if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('addhome').style.display='none'}
+ face();if(r==='dad')kidName();if(r==='kid'){if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('addhome').style.display='none'}
  else{const q=qrcode(0,'M');q.addData(location.origin+'/?kid='+k);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:2})}
  home();connect();if(can()&&Notification.permission==='granted')subscribe().catch(()=>{}).then(checks);else checks()}
 
@@ -2631,8 +2679,8 @@ $('mb').onclick=home;$('back').onclick=home;
 let hold;$('gear').onpointerdown=()=>hold=setTimeout(()=>{show('adult');checks()},1500);for(const e of['onpointerup','onpointerleave','onpointercancel'])$('gear')[e]=()=>clearTimeout(hold);
 $('gear').oncontextmenu=e=>e.preventDefault();
 $('perm').onclick=()=>media().then(s=>{s.getTracks().forEach(t=>t.stop());$('pstat').textContent='Ready.'},()=>$('pstat').textContent='Blocked. Allow the camera and microphone in Settings.');
-$('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const i=new Image;i.src=URL.createObjectURL(f);try{await i.decode()}catch{$('pstat').textContent="Couldn't read that photo.";return}
- const n=600,c=document.createElement('canvas');c.width=c.height=n;const s=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,n,n);store.set('cd-photo',c.toDataURL('image/jpeg',.85));face();$('pstat').textContent='Picture saved.'};
+$('photo').onchange=$('dphoto').onchange=async e=>{const f=e.target.files[0],pst=e.target.id==='dphoto'?'dstat':'pstat';if(!f)return;const i=new Image;i.src=URL.createObjectURL(f);try{await i.decode()}catch{$(pst).textContent="Couldn't read that photo.";return}
+ const n=600,c=document.createElement('canvas');c.width=c.height=n;const s=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,n,n);store.set('cd-photo',c.toDataURL('image/jpeg',.85));face();$(pst).textContent='Picture saved.'};
 addEventListener('pagehide',()=>{if(cur)send({t:'end',id:cur.id})});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;retry=500;if(!cur){const w=ws;ws=null;try{w?.close()}catch{}if(inc){inc=null;tone(false);home()}}connect();checks()});
 boot();

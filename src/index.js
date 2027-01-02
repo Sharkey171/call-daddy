@@ -23,7 +23,9 @@ export default {
     }), { headers: { 'content-type': 'application/manifest+json' } });
     if (u.pathname === '/') {
       const page = await (await env.ASSETS.fetch(new URL('/index.html', u))).text();
-      return new Response(page.replace('/manifest.webmanifest', '/manifest.webmanifest' + me.slice(1)), { headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+      // The phone has its own dark design. Saying so up front stops browsers with a forced dark mode repainting it.
+      const own = r === 'dad' ? page.replace('<meta name="theme-color" content="#ffd23f">', '<meta name="theme-color" content="#15102b"><meta name="color-scheme" content="dark">').replace('<body>', '<body class="isdad">') : page;
+      return new Response(own.replace('/manifest.webmanifest', '/manifest.webmanifest' + me.slice(1)), { headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
     }
     return env.ASSETS.fetch(req);
   },
@@ -45,7 +47,7 @@ export class Line extends DurableObject {
       ws.addEventListener('message', e => {
         if (typeof e.data !== 'string') { const c = this.call; if (c?.b && (ws === c.a || ws === c.b) && e.data.byteLength < 200000) try { (ws === c.a ? c.b : c.a).send(e.data); } catch {} return; }
         let m; try { m = JSON.parse(e.data); } catch { return; } this.message(ws, r, m); });
-      const gone = () => { if (!this.socks.delete(ws)) return; const c = this.call; if (c && (c.a === ws || c.b === ws)) c.b ? this.call = null : this.end(c.id); };
+      const gone = () => { if (!this.socks.delete(ws)) return; const c = this.call; if (c && (c.a === ws || c.b === ws)) { if (c.b) { this.call = null; this.ctx.waitUntil(this.talked(c.id)); } else this.end(c.id); } };
       ws.addEventListener('close', gone); ws.addEventListener('error', gone);
       const c = this.call; if (c && !c.b && c.from !== r) this.tell(ws, { t: 'ring', id: c.id });
       this.ctx.waitUntil(this.catchUp(ws, r));
@@ -65,6 +67,8 @@ export class Line extends DurableObject {
       await this.ctx.storage.put('test', r); await this.ctx.storage.setAlarm(Date.now() + 10000);
       return json({ ok: true });
     }
+    if (u.pathname === '/api/calls') return json({ calls: await this.history(), seen: (await this.ctx.storage.get('callseen-' + r)) || 0 });
+    if (u.pathname === '/api/callseen' && req.method === 'POST') { await this.ctx.storage.put('callseen-' + r, Date.now()); return json({ ok: true }); }
     // Lets the settings page show whether alerts really arrive on this device.
     if (u.pathname === '/api/got' && req.method === 'POST') { await this.ctx.storage.put('got-' + r, Date.now()); this.all({ t: 'got' }, r); return json({ ok: true }); }
     if (u.pathname === '/api/status' && req.method === 'POST') {
@@ -77,6 +81,7 @@ export class Line extends DurableObject {
   // Video messages and waves. Videos are kept in 1 MB pieces, the last KEEP in each direction.
   async list() { return (await this.ctx.storage.get('msgs')) || []; }
   async catchUp(ws, r) {
+    this.tell(ws, { t: 'calls', n: await this.count(r) });
     this.tell(ws, { t: 'inbox', n: (await this.list()).filter(m => m.from !== r && !m.seen).length });
     const w = await this.ctx.storage.get('wave-' + r); if (w) { await this.ctx.storage.delete('wave-' + r); if (Date.now() - w < 864e5) this.tell(ws, { t: 'wave' }); }
   }
@@ -129,7 +134,16 @@ export class Line extends DurableObject {
     if (subs.length) await this.ctx.storage.put('sent-' + r, { at: Date.now(), ok: good > 0 });
     if (dead.length) await this.ctx.storage.put(name, ((await this.ctx.storage.get(name)) || []).filter(s => !dead.includes(s.endpoint)));
   }
-  end(id, why) { if (this.call?.id === id) { clearInterval(this.call.timer); this.call = null; } this.all({ t: 'end', id, why }); }
+  // Call history: the last 50, with how each one ended.
+  async history() { return (await this.ctx.storage.get('calls')) || []; }
+  async count(r) { const seen = (await this.ctx.storage.get('callseen-' + r)) || 0; return (await this.history()).filter(c => c.from !== r && c.state === 'missed' && c.at > seen).length; }
+  async tellCalls() { for (const r of ['dad', 'kid']) this.all({ t: 'calls', n: await this.count(r) }, r); }
+  async log(c, state) {
+    await this.ctx.storage.put('calls', [...await this.history(), { id: c.id, from: c.from, at: c.at, state }].slice(-50)); await this.tellCalls();
+    if (state === 'missed') await this.alert(c.from === 'dad' ? 'kid' : 'dad', { title: c.from === 'dad' ? 'You missed a call from Daddy' : 'Missed call from the iPad', body: 'Tap to call back', tag: 'call', ttl: 86400 });
+  }
+  async talked(id) { const l = await this.history(), c = l.find(x => x.id === id && x.state === 'answered'); if (c) { c.end = Date.now(); await this.ctx.storage.put('calls', l); await this.tellCalls(); } }
+  end(id, why) { const c = this.call; if (c?.id === id) { clearInterval(c.timer); this.call = null; this.ctx.waitUntil(c.b ? this.talked(id) : this.log(c, why === 'busy' ? 'declined' : 'missed')); } this.all({ t: 'end', id, why }); }
   message(ws, r, m) {
     const c = this.call;
     if (m.t === 'ping') return this.tell(ws, { t: 'pong' });
@@ -141,10 +155,10 @@ export class Line extends DurableObject {
       const go = () => this.ctx.waitUntil(this.alert(to, r === 'dad' ? { title: 'Daddy is calling!', body: 'Tap to answer' } : { title: 'The iPad is calling!', body: 'Tap to answer' }));
       this.all({ t: 'ring', id: n.id }, to); go();
       n.timer = setInterval(() => Date.now() - n.at > RING_MS ? this.end(n.id, 'timeout') : go(), REPEAT_MS);
-    } else if (!c || m.id !== c.id) { if (m.t === 'take') this.tell(ws, { t: 'end', id: m.id }); }
+    } else if (!c || m.id !== c.id) { if (m.t === 'take') this.tell(ws, { t: 'end', id: m.id }); else if (m.t === 'end' && KEY.test(m.id || '')) { this.all({ t: 'end', id: m.id }); this.ctx.waitUntil(this.talked(m.id)); } }
     else if (m.t === 'take' && c.from !== r) {
       if (c.b) return this.tell(ws, { t: 'end', id: m.id });
-      c.b = ws; clearInterval(c.timer); this.all({ t: 'taken', id: c.id });
+      c.b = ws; clearInterval(c.timer); this.ctx.waitUntil(this.log({ ...c, at: Date.now() }, 'answered')); this.all({ t: 'taken', id: c.id });
     } else if (m.t === 'end') this.end(c.id, m.why === 'busy' ? 'busy' : undefined);
     else if (m.t === 'sig' && c.b && (ws === c.a || ws === c.b)) this.tell(ws === c.a ? c.b : c.a, { t: 'sig', id: c.id, d: m.d });
   }
