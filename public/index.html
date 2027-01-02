@@ -2666,7 +2666,7 @@ function boot(){const h=new URLSearchParams(location.search);let r=h.has('dad')?
  if(!r){[r,k]=(store.get('cd-pair')||'').split(':');if(/^[0-9a-f]{32}$/.test(k||'')){location.replace('/?'+r+'='+k);return}}
  if(!/^[0-9a-f]{32}$/.test(k||'')){show('setup');return}
  role=r;key=k;store.set('cd-pair',r+':'+k);document.body.classList.toggle('isdad',r==='dad');
- face();if(r==='dad')kidName();if(r==='kid'){if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('addhome').style.display='none'}
+ face();if(r==='dad'){kidName();calls()}if(r==='kid'){if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('addhome').style.display='none'}
  else{const q=qrcode(0,'M');q.addData(location.origin+'/?kid='+k);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:2})}
  home();connect();if(can()&&Notification.permission==='granted')subscribe().catch(()=>{}).then(checks);else checks()}
 
